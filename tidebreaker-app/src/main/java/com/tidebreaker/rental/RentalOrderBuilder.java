@@ -8,10 +8,20 @@ public final class RentalOrderBuilder {
     final PricingTier tier;
     String board, wetsuit, leash, fins;
     boolean roofRack, insurance;
+    private RentalPricingStrategy pricing;
 
     public RentalOrderBuilder(String customer, PricingTier tier) {
         this.customer = customer;
         this.tier = tier;
+        this.pricing = new StandardRentalPricing(tier);
+    }
+
+    public RentalOrderBuilder withPricingStrategy(RentalPricingStrategy pricing) {
+        if (pricing == null) {
+            throw new IllegalArgumentException("Pricing strategy is required");
+        }
+        this.pricing = pricing;
+        return this;
     }
 
     public RentalOrderBuilder addBoard(String board)     { this.board = board; return this; }
@@ -35,6 +45,6 @@ public final class RentalOrderBuilder {
         if (fins != null)    base += FINS;
         if (roofRack)        base += ROOF_RACK;
         if (insurance)       base += INSURANCE;
-        return new RentalOrder(this, base * tier.multiplier);
+        return new RentalOrder(this, pricing.apply(base));
     }
 }

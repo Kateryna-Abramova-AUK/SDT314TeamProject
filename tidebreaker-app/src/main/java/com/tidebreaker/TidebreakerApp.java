@@ -1,6 +1,9 @@
 package com.tidebreaker;
 
 import com.tidebreaker.booking.BookingConflictException;
+import com.tidebreaker.booking.BookingSystem;
+import com.tidebreaker.architecture.event.DomainEvent;
+import com.tidebreaker.architecture.event.EventBus;
 import com.tidebreaker.catalog.CourseBundle;
 import com.tidebreaker.catalog.CourseItem;
 import com.tidebreaker.catalog.Lesson;
@@ -113,6 +116,13 @@ public final class TidebreakerApp {
 
         // --- Front desk opens -------------------------------------------------
         section("Front desk bookings");
+        BookingSystem.getInstance().addObserver(event ->
+                System.out.println("Observer: " + event.type() + " - " + event.service()
+                        + " @ " + event.slot()
+                        + (event.customer() == null ? "" : " for " + event.customer())));
+        EventBus eventBus = new EventBus();
+        eventBus.subscribe("WEATHER_CHANGED", event ->
+                System.out.println("Event-driven notification: " + event.source() + " -> " + event.detail()));
         MarineForecastClient marineApi = new MarineForecastClient();
         CachedConditions conditions =
                 new CachedConditions(new MarineForecastConditions(marineApi), Duration.ofMinutes(30));
@@ -146,6 +156,12 @@ public final class TidebreakerApp {
         } catch (IllegalStateException e) {
             System.out.println("Rejected walk-in rental: " + e.getMessage());
         }
+        RentalOrderBuilder offPeakRental = new RentalOrderBuilder("Leo", PricingTier.HOURLY)
+                .withPricingStrategy(basePrice -> basePrice * 0.90)
+                .addBoard("SC-01")
+                .addInsurance();
+        System.out.println("Strategy rental total: $" + String.format(Locale.US, "%.2f",
+                offPeakRental.build().total()) + " (10% off-peak strategy)");
 
         section("Morning weather check");
         frontDesk.weatherCheck();
@@ -193,6 +209,8 @@ public final class TidebreakerApp {
         marineApi.publishObservation("NB-042", "WVHT=5.5ft;WSPD=16kt");
         System.out.println("Lifeguard " + ira.name() + " radios in: swell is building.");
         conditions.invalidate(BEACH);
+        eventBus.publish(DomainEvent.of("WEATHER_CHANGED", "lifeguard",
+                "strong swell reported at " + BEACH));
         List<BookingSummary> cancelled = frontDesk.weatherCheck();
         System.out.println("Cancelled " + cancelled.size() + " beginner booking(s); "
                 + frontDesk.activeBookings().size() + " session(s) still on.");

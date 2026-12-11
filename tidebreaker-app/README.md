@@ -1,9 +1,13 @@
 # Tidebreaker Surf School App
 
 A single Java application for the Tidebreaker surf school. It brings together the
-pattern examples from `../src/` (Singleton, Factory Method, Abstract Factory, Builder, Prototype)
-and adds the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy).
+pattern examples from `../src/` (Singleton, Factory Method, Abstract Factory, Builder, Prototype),
+adds the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy),
+and now demonstrates behavioral patterns (Observer, Strategy) and architectural patterns
+(Layered Architecture, Client-Server, MVC, Microservices, Event-Driven Architecture).
 Packages are organized by business area, not by pattern. The structural write-up is in `../structural-patterns.md`.
+The behavioral and architectural write-ups are in `../behavioral-patterns.md` and
+`../architectural-patterns.md`.
 
 ## Structure
 
@@ -17,6 +21,7 @@ tidebreaker-app/
     ├── inventory/            rental board fleet (boards share board model objects)
     ├── weather/              surf conditions from the marine provider, cached
     ├── notifications/        booking notices and weather alerts over email, SMS, app push
+    ├── architecture/         MVC, client/server, event bus and architectural module boundaries
     ├── catalog/              lessons, programs and optional extras
     ├── rental/               rental orders and ready-made packages
     ├── gear/                 matching wetsuit and leash per skill level
@@ -43,6 +48,13 @@ tidebreaker-app/
 | Facade | `frontdesk.FrontDesk` | One call to book, check the weather or return a board |
 | Flyweight | `inventory.BoardModel`, `BoardModelCatalog` | 80 boards sharing 3 model objects |
 | Proxy | `weather.CachedConditions` | Fewer calls to the slow, rate-limited forecast API |
+| Observer | `booking.BookingSystem` → `booking.BookingObserver` | Notifies subscribers of slot, booking and cancellation events |
+| Strategy | `rental.RentalPricingStrategy` (`StandardRentalPricing`, caller-supplied strategies) | Swaps rental pricing calculations at runtime |
+| Layered Architecture | presentation, application, domain and infrastructure packages | Separates console/MVC, `FrontDesk`, domain rules and provider code |
+| Client-Server | `architecture.clientserver.BookingClient` → `BookingApi` → `InMemoryBookingServer` | Keeps booking state behind a server interface |
+| MVC | `architecture.mvc.BookingController`, `BookingView`, `ConsoleBookingView` | Separates booking actions, model state and presentation |
+| Microservices | package-level `booking`, `inventory`, `rental`, `weather`, `notifications` boundaries | Identifies independently owned business capabilities |
+| Event-Driven Architecture | `architecture.event.EventBus`, `DomainEvent`, `EventListener` | Publishes weather facts to independent subscribers |
 
 How the features connect in `TidebreakerApp`:
 - Onboarded instructors are assigned to lesson plans, and check-in uses the lesson plan's instructor.

@@ -11,6 +11,8 @@ competitions and a customer service team.
 | `src/` | Creational pattern examples, one package per pattern (Singleton, Factory Method, Abstract Factory, Builder, Prototype). |
 | `section-5-prototype.md` | Write-up for the Prototype pattern. |
 | `structural-patterns.md` | Write-up for the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy). |
+| `behavioral-patterns.md` | Write-up for the behavioral patterns (Observer, Strategy). |
+| `architectural-patterns.md` | Write-up for the architectural patterns (Layered Architecture, Client-Server, MVC, Microservices, Event-Driven Architecture). |
 
 ## Run the application
 
