@@ -1,8 +1,10 @@
 package com.tidebreaker.architecture.clientserver;
 
-import com.tidebreaker.booking.Confirmation;
+import com.tidebreaker.frontdesk.BookingSummary;
+import com.tidebreaker.gear.SkillLevel;
+import com.tidebreaker.notifications.Contact;
 
 public interface BookingApi {
     void openSlot(String service, String slot, int capacity);
-    Confirmation book(String customer, String service, String slot);
+    BookingSummary bookLesson(Contact customer, SkillLevel level, String service, String slot);
 }

@@ -22,6 +22,7 @@ public final class RentalOrder {
     }
 
     public String customer() { return customer; }
+    public String board()    { return board; }
     public double total()    { return total; }
 
     @Override public String toString() {

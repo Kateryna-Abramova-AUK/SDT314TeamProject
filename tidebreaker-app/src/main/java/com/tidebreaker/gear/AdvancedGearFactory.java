@@ -4,7 +4,6 @@ public final class AdvancedGearFactory implements GearFactory {
     @Override public Wetsuit createWetsuit()   { return new FlexWetsuit(); }
     @Override public Leash createLeash()       { return new StraightLeash(); }
 
-    // Concrete products of the advanced family
     private static final class FlexWetsuit implements Wetsuit {
         public String describe() { return "3/2 mm stretch full suit"; }
     }

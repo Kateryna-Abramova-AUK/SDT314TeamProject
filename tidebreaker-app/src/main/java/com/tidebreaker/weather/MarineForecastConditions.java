@@ -22,17 +22,25 @@ public final class MarineForecastConditions implements ConditionsService {
         if (station == null) {
             throw new IllegalArgumentException("No forecast station for " + beach);
         }
-        String raw = client.fetchObservation(station);   
-        double waveFeet = 0;
-        double windKnots = 0;
-        for (String part : raw.split(";")) {
-            String[] pair = part.split("=");
-            switch (pair[0]) {
-                case "WVHT" -> waveFeet = Double.parseDouble(pair[1].replace("ft", ""));
-                case "WSPD" -> windKnots = Double.parseDouble(pair[1].replace("kt", ""));
-                default -> { }  // the feed has more fields than the school needs
+        String observation = client.fetchObservation(station);
+        double waveHeightFeet = Double.NaN;
+        double windSpeedKnots = Double.NaN;
+        for (String field : observation.split(";")) {
+            String[] fieldAndValue = field.split("=", 2);
+            switch (fieldAndValue[0]) {
+                case "WVHT" -> waveHeightFeet = parseMeasurement(fieldAndValue, "ft");
+                case "WSPD" -> windSpeedKnots = parseMeasurement(fieldAndValue, "kt");
+                default -> { }  // Ignore provider fields outside the surf safety assessment.
             }
         }
-        return new SurfReport(beach, waveFeet * METERS_PER_FOOT, windKnots * KMH_PER_KNOT);
+        return new SurfReport(beach, waveHeightFeet * METERS_PER_FOOT, windSpeedKnots * KMH_PER_KNOT);
+    }
+
+    private static double parseMeasurement(String[] fieldAndValue, String unit) {
+        if (fieldAndValue.length != 2 || !fieldAndValue[1].endsWith(unit)) {
+            throw new IllegalArgumentException("Invalid marine measurement: " + fieldAndValue[0]);
+        }
+        String measurement = fieldAndValue[1];
+        return Double.parseDouble(measurement.substring(0, measurement.length() - unit.length()));
     }
 }

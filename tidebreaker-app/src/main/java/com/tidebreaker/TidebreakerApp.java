@@ -1,9 +1,14 @@
 package com.tidebreaker;
 
+import com.tidebreaker.booking.BookingActivityLog;
 import com.tidebreaker.booking.BookingConflictException;
 import com.tidebreaker.booking.BookingSystem;
+import com.tidebreaker.architecture.clientserver.BookingClient;
+import com.tidebreaker.architecture.clientserver.InMemoryBookingServer;
 import com.tidebreaker.architecture.event.DomainEvent;
 import com.tidebreaker.architecture.event.EventBus;
+import com.tidebreaker.architecture.mvc.BookingController;
+import com.tidebreaker.architecture.mvc.ConsoleBookingView;
 import com.tidebreaker.catalog.CourseBundle;
 import com.tidebreaker.catalog.CourseItem;
 import com.tidebreaker.catalog.Lesson;
@@ -31,7 +36,10 @@ import com.tidebreaker.notifications.Contact;
 import com.tidebreaker.notifications.DeliveryChannel;
 import com.tidebreaker.notifications.EmailChannel;
 import com.tidebreaker.notifications.SmsChannel;
+import com.tidebreaker.rental.BoardRental;
+import com.tidebreaker.rental.OffPeakRentalPricing;
 import com.tidebreaker.rental.RentalOrderBuilder;
+import com.tidebreaker.rental.RentalPackages;
 import com.tidebreaker.rental.PricingTier;
 import com.tidebreaker.staff.AssistantOnboarding;
 import com.tidebreaker.staff.InstructorOnboarding;
@@ -53,17 +61,15 @@ public final class TidebreakerApp {
     private static final String SAT_MORNING = "Sat 09:00";
 
     public static void main(String[] args) {
-        // --- Staff arrive ---------------------------------------------------
         section("Staff onboarding");
         InstructorOnboarding instructors = new InstructorOnboarding("ISA Level 2");
         StaffMember leo = instructors.onboard("Leo");
-        StaffMember kai = instructors.onboard("Kai");                          // gets INS-002
+        StaffMember kai = instructors.onboard("Kai");
         StaffMember ira = new LifeguardOnboarding("Ocean Rescue").onboard("Ira");
         StaffMember tim = new AssistantOnboarding().onboard("Tim");
-        new InstructorOnboarding("ISA Level 1").onboard("Noa");             // new object, still INS-003
+        new InstructorOnboarding("ISA Level 1").onboard("Noa");
         List<StaffMember> team = List.of(leo, kai, ira, tim);
 
-        // --- Lesson planning --------------------------------------------------
         section("Lesson plans");
         LessonPlanRegistry lessonPlans = new LessonPlanRegistry();
         lessonPlans.register("beginner",
@@ -77,7 +83,6 @@ public final class TidebreakerApp {
                 .instructor(leo.name());
         System.out.println(todaysLesson);
 
-        // --- Course catalog ---------------------------------------------------
         section("Course catalog");
         CourseBundle beginnerCamp = new CourseBundle("Beginner Camp", 10)
                 .add(new Lesson("Beach safety and pop-up", 2, 45))
@@ -93,11 +98,9 @@ public final class TidebreakerApp {
         System.out.println();
         System.out.println("Maya's order: " + mayasCourse.name());
         System.out.print(mayasCourse.outline(""));
-        System.out.println(String.format(Locale.US, "Total: $%.2f for %d hours",
-                mayasCourse.price(), mayasCourse.hours()));
+        System.out.printf(Locale.US, "Total: $%.2f for %d hours%n", mayasCourse.price(), mayasCourse.hours());
 
-        // --- Board fleet --------------------------------------------------------
-        section("Board fleet");
+        section("Rental inventory");
         EquipmentInventory inventory = EquipmentInventory.getInstance();
         registerBoards(inventory, "SC", 40,
                 BoardModelCatalog.model("Soft-top Cruiser", 9.0, 80, "foam", SkillLevel.BEGINNER));
@@ -105,28 +108,27 @@ public final class TidebreakerApp {
                 BoardModelCatalog.model("Foam Funboard", 8.0, 65, "foam", SkillLevel.BEGINNER));
         registerBoards(inventory, "PT", 20,
                 BoardModelCatalog.model("Performance Thruster", 6.0, 28, "PU/fibreglass", SkillLevel.ADVANCED));
-        System.out.println(inventory.boardCount() + " boards registered, sharing "
-                + BoardModelCatalog.modelCount() + " board model objects");
-        System.out.println("Example: " + inventory.describeBoard("PT-07"));
+        System.out.println(inventory.boardCount() + " boards across " + BoardModelCatalog.modelCount() + " models");
+        System.out.println("Board details: " + inventory.describeBoard("PT-07"));
         try {
             BoardModelCatalog.model("Soft-top Cruiser", 10.0, 80, "foam", SkillLevel.BEGINNER);
         } catch (IllegalArgumentException e) {
-            System.out.println("Rejected: " + e.getMessage());
+            System.out.println("Board model update rejected: " + e.getMessage());
         }
 
-        // --- Front desk opens -------------------------------------------------
         section("Front desk bookings");
-        BookingSystem.getInstance().addObserver(event ->
-                System.out.println("Observer: " + event.type() + " - " + event.service()
-                        + " @ " + event.slot()
-                        + (event.customer() == null ? "" : " for " + event.customer())));
+        BookingActivityLog bookingActivity = new BookingActivityLog();
+        BookingSystem.getInstance().addObserver(bookingActivity);
         EventBus eventBus = new EventBus();
-        eventBus.subscribe("WEATHER_CHANGED", event ->
-                System.out.println("Event-driven notification: " + event.source() + " -> " + event.detail()));
-        MarineForecastClient marineApi = new MarineForecastClient();
+        eventBus.subscribe(DomainEvent.WEATHER_CHANGED, event ->
+                System.out.println("Weather update for " + event.detail() + " from " + event.source()));
+        MarineForecastClient forecastClient = new MarineForecastClient();
         CachedConditions conditions =
-                new CachedConditions(new MarineForecastConditions(marineApi), Duration.ofMinutes(30));
+                new CachedConditions(new MarineForecastConditions(forecastClient), Duration.ofMinutes(30));
         FrontDesk frontDesk = new FrontDesk(BEACH, conditions, MessageLibrary.withStandardTemplates());
+        subscribeWeatherReview(eventBus, BEACH, frontDesk);
+        BookingClient client = new BookingClient(new InMemoryBookingServer(frontDesk));
+        BookingController bookingController = new BookingController(client, new ConsoleBookingView());
 
         DeliveryChannel sms = new SmsChannel();
         DeliveryChannel email = new EmailChannel();
@@ -136,18 +138,19 @@ public final class TidebreakerApp {
         Contact jonas = new Contact("Jonas", "jonas@example.com", "+1 555 0103", push);
         Contact ben   = new Contact("Ben",   "ben@example.com",   "+1 555 0104", push);
 
-        frontDesk.openSlot(BEGINNER_LESSON, SAT_MORNING, 2);
-        frontDesk.openSlot(ADVANCED_COACHING, SAT_MORNING, 4);
+        client.openSlot(BEGINNER_LESSON, SAT_MORNING, 2);
+        client.openSlot(ADVANCED_COACHING, SAT_MORNING, 4);
 
-        frontDesk.bookLesson(anna, SkillLevel.BEGINNER, BEGINNER_LESSON, SAT_MORNING);
+        showLessonRental(bookingController.bookLesson(anna, SkillLevel.BEGINNER, BEGINNER_LESSON, SAT_MORNING));
         System.out.println();
-        frontDesk.bookLesson(maya, SkillLevel.BEGINNER, BEGINNER_LESSON, SAT_MORNING);
+        showLessonRental(bookingController.bookLesson(maya, SkillLevel.BEGINNER, BEGINNER_LESSON, SAT_MORNING));
         System.out.println();
         BookingSummary jonasBooking =
-                frontDesk.bookLesson(jonas, SkillLevel.ADVANCED, ADVANCED_COACHING, SAT_MORNING);
+                bookingController.bookLesson(jonas, SkillLevel.ADVANCED, ADVANCED_COACHING, SAT_MORNING);
+        showLessonRental(jonasBooking);
         System.out.println();
         try {
-            frontDesk.bookLesson(ben, SkillLevel.BEGINNER, BEGINNER_LESSON, SAT_MORNING);
+            bookingController.bookLesson(ben, SkillLevel.BEGINNER, BEGINNER_LESSON, SAT_MORNING);
         } catch (BookingConflictException e) {
             System.out.println("Ben: " + e.getMessage());
         }
@@ -156,17 +159,16 @@ public final class TidebreakerApp {
         } catch (IllegalStateException e) {
             System.out.println("Rejected walk-in rental: " + e.getMessage());
         }
-        RentalOrderBuilder offPeakRental = new RentalOrderBuilder("Leo", PricingTier.HOURLY)
-                .withPricingStrategy(basePrice -> basePrice * 0.90)
-                .addBoard("SC-01")
-                .addInsurance();
-        System.out.println("Strategy rental total: $" + String.format(Locale.US, "%.2f",
-                offPeakRental.build().total()) + " (10% off-peak strategy)");
+        BoardRental offPeakRental = RentalPackages.rentBoard("SC-03", new RentalOrderBuilder("Leo", PricingTier.HOURLY)
+                .withPricingStrategy(new OffPeakRentalPricing(PricingTier.HOURLY))
+                .addInsurance());
+        System.out.printf(Locale.US, "Off-peak rental for %s: $%.2f (10%% discount)%n",
+                offPeakRental.order().customer(), offPeakRental.order().total());
+        offPeakRental.returnBoard(true);
 
         section("Morning weather check");
-        frontDesk.weatherCheck();
+        showWeatherReview(frontDesk.reviewWeather());
 
-        // --- Check-in on the beach --------------------------------------------
         section("Check-in");
         AttendeeRegistration lessonCheckIn = new LessonRegistration();
         AttendeeRegistration competitionCheckIn = new CompetitionRegistration();
@@ -179,7 +181,6 @@ public final class TidebreakerApp {
         section("Shifts start");
         team.forEach(StaffMember::startShift);
 
-        // --- Events ------------------------------------------------------------
         section("Events");
         CompetitionEvent summerOpen = CompetitionEvent
                 .builder("Summer Open", LocalDate.of(2027, 7, 17), BEACH)
@@ -196,7 +197,7 @@ public final class TidebreakerApp {
                     .addJudge("Dana")
                     .build();
         } catch (IllegalStateException e) {
-            System.out.println("Rejected: " + e.getMessage());
+            System.out.println("Night Session could not be scheduled: " + e.getMessage());
         }
         System.out.println();
         EventDesk.run(summerOpen.name(), new CompetitionKitFactory(),
@@ -204,22 +205,49 @@ public final class TidebreakerApp {
         EventDesk.run("Beach Clean-Up", new CommunityKitFactory(),
                 new String[] {"Ben", "Anna"}, new double[] {2.5, 3.0});
 
-        // --- Swell picks up ----------------------------------------------------
         section("Midday weather check");
-        marineApi.publishObservation("NB-042", "WVHT=5.5ft;WSPD=16kt");
+        forecastClient.publishObservation("NB-042", "WVHT=5.5ft;WSPD=16kt");
         System.out.println("Lifeguard " + ira.name() + " radios in: swell is building.");
-        conditions.invalidate(BEACH);
-        eventBus.publish(DomainEvent.of("WEATHER_CHANGED", "lifeguard",
-                "strong swell reported at " + BEACH));
-        List<BookingSummary> cancelled = frontDesk.weatherCheck();
-        System.out.println("Cancelled " + cancelled.size() + " beginner booking(s); "
-                + frontDesk.activeBookings().size() + " session(s) still on.");
-        System.out.println("Condition lookups: " + conditions.lookups()
-                + ", marine API requests: " + marineApi.requestCount());
+        eventBus.publish(DomainEvent.weatherChanged("lifeguard " + ira.name(), BEACH));
 
         section("Returns");
-        frontDesk.returnBoard(jonasBooking, false);
-        System.out.println("SC-01 available again? " + inventory.isAvailable("SC-01"));
+        if (frontDesk.returnBoard(jonasBooking, false)) {
+            System.out.println(jonasBooking.boardId() + " returned by " + jonasBooking.customer().name()
+                    + " and marked for repair");
+        }
+        if (inventory.isAvailable("SC-01")) {
+            System.out.println("SC-01 is available for rent");
+        }
+
+        section("Booking activity log");
+        BookingSystem.getInstance().removeObserver(bookingActivity);
+        bookingActivity.entries().forEach(event -> System.out.println(
+                event.type().name().toLowerCase(Locale.ROOT).replace('_', ' ') + " - " + event.service()
+                + " @ " + event.slot()
+                + (event.bookingId() == null ? "" : " for " + event.customer() + " [" + event.bookingId() + "]")));
+    }
+
+    static void subscribeWeatherReview(EventBus eventBus, String beach, FrontDesk frontDesk) {
+        eventBus.subscribe(DomainEvent.WEATHER_CHANGED, event -> {
+            if (beach.equals(event.detail())) {
+                FrontDesk.WeatherReview review = frontDesk.reviewWeather();
+                showWeatherReview(review);
+                System.out.println("Cancelled " + review.cancelled().size() + " booking(s); "
+                        + frontDesk.activeBookings().size() + " session(s) still on.");
+            }
+        });
+    }
+
+    private static void showWeatherReview(FrontDesk.WeatherReview review) {
+        System.out.println("Weather check: " + review.report());
+        if (review.cancelled().isEmpty()) {
+            System.out.println("No active bookings require cancellation.");
+        }
+    }
+
+    private static void showLessonRental(BookingSummary booking) {
+        System.out.printf(Locale.US, "Board %s | rental $%.2f | conditions OK%n",
+                booking.boardId(), booking.rentalOrder().total());
     }
 
     private static void registerBoards(EquipmentInventory inventory, String prefix, int count, BoardModel model) {

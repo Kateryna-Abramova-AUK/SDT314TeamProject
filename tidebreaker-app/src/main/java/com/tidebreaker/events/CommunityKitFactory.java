@@ -10,7 +10,6 @@ public final class CommunityKitFactory implements EventKitFactory {
     @Override public ScoringSystem createScoringSystem()       { return new ParticipationLog(hours); }
     @Override public ResultsBoard createResultsBoard()         { return new ThankYouBoard(hours); }
 
-    // Concrete products of the community family
     private static final class SignUpSheet implements RegistrationForm {
         public void register(String participant) {
             System.out.println("[Community] " + participant + " signed up: name only, no waiver needed");
@@ -20,8 +19,8 @@ public final class CommunityKitFactory implements EventKitFactory {
     private static final class ParticipationLog implements ScoringSystem {
         private final Map<String, Double> hours;
         ParticipationLog(Map<String, Double> hours) { this.hours = hours; }
-        public void record(String participant, double value) {
-            hours.merge(participant, value, Double::sum);        // hours add up
+        public void record(String participant, double volunteerHours) {
+            hours.merge(participant, volunteerHours, Double::sum);
         }
     }
 
@@ -30,7 +29,8 @@ public final class CommunityKitFactory implements EventKitFactory {
         ThankYouBoard(Map<String, Double> hours) { this.hours = hours; }
         public void publish() {
             System.out.println("[Community] Thank-you board (no ranking):");
-            hours.forEach((name, h) -> System.out.println("  " + name + " - " + h + " volunteer hours"));
+            hours.forEach((name, volunteerHours) ->
+                    System.out.println("  " + name + " - " + volunteerHours + " volunteer hours"));
         }
     }
 }

@@ -1,5 +1,5 @@
 package com.tidebreaker.lessons;
 
-public interface Prototype<T> {
+public interface Copyable<T> {
     T copy();
 }

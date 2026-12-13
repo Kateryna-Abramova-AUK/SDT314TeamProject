@@ -11,6 +11,9 @@ public final class RentalOrderBuilder {
     private RentalPricingStrategy pricing;
 
     public RentalOrderBuilder(String customer, PricingTier tier) {
+        if (customer == null || customer.isBlank() || tier == null) {
+            throw new IllegalArgumentException("Customer and pricing tier are required");
+        }
         this.customer = customer;
         this.tier = tier;
         this.pricing = new StandardRentalPricing(tier);
@@ -38,6 +41,9 @@ public final class RentalOrderBuilder {
         if (roofRack && board == null) {
             throw new IllegalStateException("Roof rack needs a board to carry");
         }
+        if (blank(board) || blank(wetsuit) || blank(leash) || blank(fins)) {
+            throw new IllegalStateException("Equipment descriptions must not be blank");
+        }
         double base = 0;
         if (board != null)   base += BOARD;
         if (wetsuit != null) base += WETSUIT;
@@ -45,6 +51,14 @@ public final class RentalOrderBuilder {
         if (fins != null)    base += FINS;
         if (roofRack)        base += ROOF_RACK;
         if (insurance)       base += INSURANCE;
-        return new RentalOrder(this, pricing.apply(base));
+        double total = pricing.apply(base);
+        if (!Double.isFinite(total) || total < 0) {
+            throw new IllegalStateException("Rental price must be finite and non-negative");
+        }
+        return new RentalOrder(this, total);
+    }
+
+    private static boolean blank(String description) {
+        return description != null && description.isBlank();
     }
 }

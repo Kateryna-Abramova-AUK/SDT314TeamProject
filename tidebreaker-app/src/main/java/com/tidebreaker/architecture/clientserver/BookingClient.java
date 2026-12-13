@@ -1,6 +1,8 @@
 package com.tidebreaker.architecture.clientserver;
 
-import com.tidebreaker.booking.Confirmation;
+import com.tidebreaker.frontdesk.BookingSummary;
+import com.tidebreaker.gear.SkillLevel;
+import com.tidebreaker.notifications.Contact;
 
 public final class BookingClient {
     private final BookingApi server;
@@ -13,7 +15,7 @@ public final class BookingClient {
         server.openSlot(service, slot, capacity);
     }
 
-    public Confirmation book(String customer, String service, String slot) {
-        return server.book(customer, service, slot);
+    public BookingSummary bookLesson(Contact customer, SkillLevel level, String service, String slot) {
+        return server.bookLesson(customer, level, service, slot);
     }
 }

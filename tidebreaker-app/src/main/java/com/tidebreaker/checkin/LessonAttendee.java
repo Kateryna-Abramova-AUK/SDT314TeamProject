@@ -1,10 +1,10 @@
 package com.tidebreaker.checkin;
 
-final class LessonBooking implements Attendee {
+final class LessonAttendee implements Attendee {
     private final String name;
     private final String instructor;
 
-    LessonBooking(String name, String instructor) { this.name = name; this.instructor = instructor; }
+    LessonAttendee(String name, String instructor) { this.name = name; this.instructor = instructor; }
 
     @Override public String name() { return name; }
 

@@ -56,6 +56,11 @@ tidebreaker-app/
 | Microservices | package-level `booking`, `inventory`, `rental`, `weather`, `notifications` boundaries | Identifies independently owned business capabilities |
 | Event-Driven Architecture | `architecture.event.EventBus`, `DomainEvent`, `EventListener` | Publishes weather facts to independent subscribers |
 
+Each GoF pattern above also has its own test in `src/test/java/com/tidebreaker/PatternVerificationTest.java`.
+Each test checks the property that separates the pattern from its simpler look-alike. Examples: Prototype copies
+share no lists, Flyweight boards share one model but keep their own ID and status, and the Proxy reaches the slow
+service only once per beach.
+
 How the features connect in `TidebreakerApp`:
 - Onboarded instructors are assigned to lesson plans, and check-in uses the lesson plan's instructor.
 - Booking confirmations fill in the placeholders of the approved message templates.

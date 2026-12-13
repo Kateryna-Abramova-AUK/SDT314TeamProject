@@ -1,17 +1,46 @@
 package com.tidebreaker.rental;
 
 import com.tidebreaker.gear.GearKit;
+import com.tidebreaker.gear.SkillLevel;
+import com.tidebreaker.inventory.EquipmentInventory;
 
 public final class RentalPackages {
     private RentalPackages() { }
 
-    // Previous approach: the board line was taken from the gear kit (kit.board().describe()).
-    // Issue: that text was not the board actually handed out, so order and board could differ.
-    // Fix: the caller passes the description of the checked-out board (null if none is free).
     public static RentalOrderBuilder fromKit(String customer, PricingTier tier, GearKit kit, String board) {
         RentalOrderBuilder order = new RentalOrderBuilder(customer, tier)
                 .addWetsuit(kit.wetsuit().describe())
                 .addLeash(kit.leash().describe());
         return board == null ? order : order.addBoard(board);
+    }
+
+    public static BoardRental rentBoard(String boardId, RentalOrderBuilder builder) {
+        return rentBoard(EquipmentInventory.getInstance(), boardId, builder);
+    }
+
+    public static BoardRental rentBoard(EquipmentInventory inventory, String boardId, RentalOrderBuilder builder) {
+        if (boardId == null || boardId.isBlank()) {
+            throw new IllegalArgumentException("Board ID is required");
+        }
+        RentalOrder order = builder.addBoard(inventory.describeBoard(boardId)).build();
+        EquipmentInventory.Checkout checkout = inventory.checkOut(boardId);
+        if (checkout == null) {
+            throw new IllegalStateException("Board is unavailable: " + boardId);
+        }
+        return new BoardRental(order, checkout, inventory);
+    }
+
+    public static BoardRental rentLessonKit(String customer, SkillLevel level) {
+        return rentLessonKit(EquipmentInventory.getInstance(), customer, level);
+    }
+
+    /** Selects and rents a suitable board in one inventory operation. */
+    public static BoardRental rentLessonKit(EquipmentInventory inventory, String customer, SkillLevel level) {
+        RentalOrderBuilder builder = fromKit(customer, PricingTier.HOURLY, GearKit.forLevel(level), null)
+                .addInsurance();
+        synchronized (inventory) {
+            String boardId = inventory.availableBoardFor(level);
+            return boardId == null ? null : rentBoard(inventory, boardId, builder);
+        }
     }
 }

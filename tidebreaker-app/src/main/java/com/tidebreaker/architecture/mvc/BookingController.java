@@ -1,20 +1,22 @@
 package com.tidebreaker.architecture.mvc;
 
-import com.tidebreaker.booking.BookingSystem;
-import com.tidebreaker.booking.Confirmation;
+import com.tidebreaker.architecture.clientserver.BookingClient;
+import com.tidebreaker.frontdesk.BookingSummary;
+import com.tidebreaker.gear.SkillLevel;
+import com.tidebreaker.notifications.Contact;
 
 public final class BookingController {
-    private final BookingSystem model;
+    private final BookingClient client;
     private final BookingView view;
 
-    public BookingController(BookingSystem model, BookingView view) {
-        this.model = model;
+    public BookingController(BookingClient client, BookingView view) {
+        this.client = client;
         this.view = view;
     }
 
-    public Confirmation book(String customer, String service, String slot) {
-        Confirmation confirmation = model.book(customer, service, slot);
-        view.showConfirmation(confirmation);
-        return confirmation;
+    public BookingSummary bookLesson(Contact customer, SkillLevel level, String service, String slot) {
+        BookingSummary booking = client.bookLesson(customer, level, service, slot);
+        view.showConfirmation(booking.confirmation());
+        return booking;
     }
 }

@@ -4,6 +4,13 @@ import com.tidebreaker.gear.SkillLevel;
 import java.util.Locale;
 
 public record SurfReport(String beach, double waveHeightMeters, double windKmh) {
+    public SurfReport {
+        if (!Double.isFinite(waveHeightMeters) || waveHeightMeters < 0
+                || !Double.isFinite(windKmh) || windKmh < 0) {
+            throw new IllegalArgumentException("Invalid forecast measurements for " + beach);
+        }
+    }
+
 
     public boolean isSafeFor(SkillLevel level) {
         return switch (level) {

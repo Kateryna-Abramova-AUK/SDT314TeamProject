@@ -6,11 +6,11 @@ import java.util.Map;
 public final class CompetitionKitFactory implements EventKitFactory {
     private final Map<String, Double> scores = new HashMap<>();   // shared by scoring + board
 
+    @Override public CompetitionKitFactory forEvent()          { return new CompetitionKitFactory(); }
     @Override public RegistrationForm createRegistrationForm() { return new CompetitorRegistration(); }
     @Override public ScoringSystem createScoringSystem()       { return new HeatScoring(scores); }
     @Override public ResultsBoard createResultsBoard()         { return new LiveLeaderboard(scores); }
 
-    // Concrete products of the competition family
     private static final class CompetitorRegistration implements RegistrationForm {
         public void register(String participant) {
             System.out.println("[Competition] " + participant + " registered: division chosen, waiver signed");

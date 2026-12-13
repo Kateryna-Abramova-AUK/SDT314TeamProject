@@ -8,9 +8,10 @@ public final class EventDesk {
         if (people.length != values.length) {
             throw new IllegalArgumentException("Each participant needs exactly one value");
         }
-        RegistrationForm form = kit.createRegistrationForm();
-        ScoringSystem scoring = kit.createScoringSystem();
-        ResultsBoard board = kit.createResultsBoard();
+        EventKitFactory eventKit = kit.forEvent();
+        RegistrationForm form = eventKit.createRegistrationForm();
+        ScoringSystem scoring = eventKit.createScoringSystem();
+        ResultsBoard board = eventKit.createResultsBoard();
 
         System.out.println("=== " + title + " ===");
         for (int i = 0; i < people.length; i++) {
