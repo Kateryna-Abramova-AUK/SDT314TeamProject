@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Tidebreaker Surf Collective</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/home.js" defer></script>
+</head>
+<body class="page-index">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead shell">
+    <a class="brand" href="index.html" aria-label="Tidebreaker Surf Collective home">
+      <img src="assets/icons/wave-emblem.svg" alt="" width="46" height="29">
+      <span>Tidebreaker<small>Surf Collective</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="rental.html">Rental</a>
+      <a href="events.html">Events</a>
+      <a href="packages.html">Packages</a>
+      <a href="bookings.html">My Bookings</a>
+    </nav>
+  </header>
+  <main class="shell" id="main">
+    <header class="page-heading">
+      <div><p class="eyebrow">The Coastal Journal</p><h1>Life by the ocean.</h1></div>
+      <p class="heading-note">A field guide to<br> the surf collective</p>
+    </header>
+    <div class="home-spread">
+      <figure class="map-plate">
+        <div class="map-art">
+          <img src="assets/illustrations/coastal-map.svg" alt="Illustrated route linking North Beach, The Board Room and Surf Camp." width="740" height="395">
+          <img class="map-compass" src="assets/icons/compass-rose.svg" alt="" width="90" height="102">
+        </div>
+        <figcaption><span>North Beach &amp; surrounds</span><span>Illustrated coastal chart</span></figcaption>
+      </figure>
+      <nav class="services" aria-label="Explore services">
+        <ol class="ruled-list">
+          <li><a class="service-link" href="lessons.html"><span class="item-index">01</span><span><strong>Surf Lessons</strong><small>Find a session for your skill level.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="service-link" href="rental.html"><span class="item-index">02</span><span><strong>Equipment Rental</strong><small>Choose a board for your next session.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="service-link" href="packages.html"><span class="item-index">03</span><span><strong>Surf Packages</strong><small>Explore camp and weekend courses.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="service-link" href="events.html"><span class="item-index">04</span><span><strong>Events</strong><small>Find competitions and community days.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
+        </ol>
+      </nav>
+    </div>
+    <section class="coast-strip" aria-label="Surf conditions and upcoming event">
+      <div>
+        <div data-conditions><p class="state-message" role="status">Loading surf report…</p></div>
+        <details class="weather-control">
+          <summary>Update local conditions</summary>
+          <form id="weather-form">
+            <p class="conditions-note">Publishes a new reading from the simulated marine provider (feet and knots). Java converts it, then reviews booked lessons and cancels any that are no longer safe.</p>
+            <div class="weather-fields">
+              <label class="form-field"><span>Beach</span><select name="beachId" required></select></label>
+              <label class="form-field"><span>Waves (ft)</span><input type="number" name="waveFeet" min="0" max="30" step="0.1" value="3" required></label>
+              <label class="form-field"><span>Wind (kt)</span><input type="number" name="windKnots" min="0" max="80" step="1" value="9" required></label>
+            </div>
+            <button class="button inverse" type="submit">Publish reading</button>
+            <div data-feedback></div>
+          </form>
+        </details>
+      </div>
+      <div class="up-next" data-up-next>
+        <p class="state-message" role="status">Loading events…</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+</body>
+</html>

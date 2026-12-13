@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Bookings | Tidebreaker Surf Collective</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/bookings.js" defer></script>
+</head>
+<body class="page-bookings">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead shell">
+    <a class="brand" href="index.html" aria-label="Tidebreaker Surf Collective home">
+      <img src="assets/icons/wave-emblem.svg" alt="" width="46" height="29">
+      <span>Tidebreaker<small>Surf Collective</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="rental.html">Rental</a>
+      <a href="events.html">Events</a>
+      <a href="packages.html">Packages</a>
+      <a href="bookings.html" aria-current="page">My Bookings</a>
+    </nav>
+  </header>
+  <main class="shell" id="main">
+    <header class="page-heading">
+      <div><p class="eyebrow">05 / Your Ocean Journal</p><h1>My bookings.</h1></div>
+      <p class="heading-note">All saved reservations</p>
+    </header>
+    <div class="booking-filters" role="group" aria-label="Show reservations">
+      <button class="button text-button" type="button" data-booking-filter="active" aria-pressed="true" aria-controls="active-tickets">Active reservations</button>
+      <button class="button text-button" type="button" data-booking-filter="past" aria-pressed="false" aria-controls="past-tickets">Past reservations</button>
+    </div>
+    <section class="tickets" id="active-tickets" aria-labelledby="active-heading">
+      <h2 class="sr-only" id="active-heading">Active reservations</h2>
+      <div class="tickets" data-active><p class="state-message" role="status">Loading reservations…</p></div>
+    </section>
+    <section class="tickets" id="past-tickets" aria-labelledby="past-heading" hidden>
+      <h2 class="sr-only" id="past-heading">Past reservations</h2>
+      <div class="tickets" data-past><p class="state-message" role="status">Loading reservations…</p></div>
+    </section>
+    <aside class="ocean-notices" aria-labelledby="notices-heading"><h2 class="eyebrow" id="notices-heading">Ocean notices · Simulated delivery</h2><div data-notices><p>Loading notices…</p></div></aside>
+  </main>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+  <dialog class="preview-dialog" aria-labelledby="preview-title">
+    <p class="eyebrow" data-preview-label>Demonstration</p>
+    <h2 id="preview-title"></h2>
+    <div class="preview-body" data-preview-body></div>
+    <form method="dialog"><button class="button" autofocus>Close</button></form>
+  </dialog>
+</body>
+</html>

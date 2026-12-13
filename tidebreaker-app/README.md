@@ -1,13 +1,8 @@
 # Tidebreaker Surf School App
 
-A single Java application for the Tidebreaker surf school. It brings together the
-pattern examples from `../src/` (Singleton, Factory Method, Abstract Factory, Builder, Prototype),
-adds the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy),
-and now demonstrates behavioral patterns (Observer, Strategy) and architectural patterns
-(Layered Architecture, Client-Server, MVC, Microservices, Event-Driven Architecture).
-Packages are organized by business area, not by pattern. The structural write-up is in `../structural-patterns.md`.
-The behavioral and architectural write-ups are in `../behavioral-patterns.md` and
-`../architectural-patterns.md`.
+A Java console application for Tidebreaker Surf School. Packages are organized by business
+area, and the integrated workflows demonstrate 19 GoF implementations. The standalone
+examples in `../src/` are course references.
 
 ## Structure
 
@@ -19,8 +14,8 @@ tidebreaker-app/
     ├── frontdesk/            one-call booking, weather check and returns for desk staff
     ├── booking/              lesson calendar shared by every sales channel
     ├── inventory/            rental board fleet (boards share board model objects)
-    ├── weather/              surf conditions from the marine provider, cached
-    ├── notifications/        booking notices and weather alerts over email, SMS, app push
+    ├── weather/              cached surf conditions from a simulated provider
+    ├── notifications/        booking notices and weather alerts with simulated delivery
     ├── architecture/         MVC, client/server, event bus and architectural module boundaries
     ├── catalog/              lessons, programs and optional extras
     ├── rental/               rental orders and ready-made packages
@@ -34,51 +29,139 @@ tidebreaker-app/
 
 ## Where each pattern is used
 
-| Pattern | Class(es) | Used for |
-| --- | --- | --- |
-| Singleton | `booking.BookingSystem`, `inventory.EquipmentInventory` | One calendar and one inventory for the front desk, phone desk and app |
-| Factory Method | `staff.StaffOnboarding` (+ `InstructorOnboarding`, `LifeguardOnboarding`, `AssistantOnboarding`), `checkin.AttendeeRegistration` (+ `LessonRegistration`, `CompetitionRegistration`, `CampRegistration`) | A shared workflow where each subclass decides which object to create |
-| Abstract Factory | `gear.GearFactory` (+ `BeginnerGearFactory`, `AdvancedGearFactory`), `events.EventKitFactory` (+ `CompetitionKitFactory`, `CommunityKitFactory`) | Families of products that must match each other |
-| Builder | `rental.RentalOrderBuilder`, `events.CompetitionEvent.Builder` | Objects with many optional parts that are validated in `build()` |
-| Prototype | `lessons.LessonPlan` (copy constructor), `messaging.MessageTemplate` (`clone()`) | Copying approved templates before changing them |
-| Adapter | `weather.MarineForecastConditions` → `weather.marineapi.MarineForecastClient` | Reading the third-party forecast feed through the school's `ConditionsService` |
-| Bridge | `notifications.Notification` (`BookingNotice`, `WeatherAlert`) × `DeliveryChannel` (`EmailChannel`, `SmsChannel`, `AppPushChannel`) | Any message type over any channel |
-| Composite | `catalog.CourseItem`, `Lesson`, `CourseBundle` | Programs made of lessons and nested programs |
-| Decorator | `catalog.CourseExtra` (`PrivateCoaching`, `VideoAnalysis`) | Stackable extras on any course |
-| Facade | `frontdesk.FrontDesk` | One call to book, check the weather or return a board |
-| Flyweight | `inventory.BoardModel`, `BoardModelCatalog` | 80 boards sharing 3 model objects |
-| Proxy | `weather.CachedConditions` | Fewer calls to the slow, rate-limited forecast API |
-| Observer | `booking.BookingSystem` → `booking.BookingObserver` | Notifies subscribers of slot, booking and cancellation events |
-| Strategy | `rental.RentalPricingStrategy` (`StandardRentalPricing`, caller-supplied strategies) | Swaps rental pricing calculations at runtime |
-| Layered Architecture | presentation, application, domain and infrastructure packages | Separates console/MVC, `FrontDesk`, domain rules and provider code |
-| Client-Server | `architecture.clientserver.BookingClient` → `BookingApi` → `InMemoryBookingServer` | Keeps booking state behind a server interface |
-| MVC | `architecture.mvc.BookingController`, `BookingView`, `ConsoleBookingView` | Separates booking actions, model state and presentation |
-| Microservices | package-level `booking`, `inventory`, `rental`, `weather`, `notifications` boundaries | Identifies independently owned business capabilities |
-| Event-Driven Architecture | `architecture.event.EventBus`, `DomainEvent`, `EventListener` | Publishes weather facts to independent subscribers |
+This table is the pattern catalogue for the 19 GoF implementations. "Web" means the pattern also runs
+behind the website; every pattern runs in the console demonstration.
 
-Each GoF pattern above also has its own test in `src/test/java/com/tidebreaker/PatternVerificationTest.java`.
-Each test checks the property that separates the pattern from its simpler look-alike. Examples: Prototype copies
-share no lists, Flyweight boards share one model but keep their own ID and status, and the Proxy reaches the slow
-service only once per beach.
+| Pattern | Class(es) | Used for | Runs in |
+| --- | --- | --- | --- |
+| Singleton | `booking.BookingSystem`, `inventory.EquipmentInventory` | One calendar and one inventory for the front desk, phone desk and app | Web, console |
+| Factory Method | `staff.StaffOnboarding` (+ `InstructorOnboarding`, `LifeguardOnboarding`, `AssistantOnboarding`) | Each onboarding subclass decides which staff member to create | Console |
+| Factory Method | `checkin.AttendeeRegistration` (+ `LessonRegistration`, `CompetitionRegistration`, `CampRegistration`) | Each check-in subclass decides which attendee to create | Console |
+| Abstract Factory | `gear.GearFactory` (+ `BeginnerGearFactory`, `AdvancedGearFactory`) | Wetsuit and leash that match each other and the skill level | Web, console |
+| Abstract Factory | `events.EventKitFactory` (+ `CompetitionKitFactory`, `CommunityKitFactory`) | Registration form and scoring that belong to the same kind of event | Web, console |
+| Builder | `rental.RentalOrderBuilder`, `events.CompetitionEvent.Builder` | Objects with many optional parts that are validated in `build()` | Web, console |
+| Prototype | `lessons.LessonPlan` (`copy()`) | Copying an approved lesson plan before changing it | Console |
+| Prototype | `messaging.MessageTemplate` (`clone()`) | Copying approved message templates before filling them in | Web, console |
+| Adapter | `weather.MarineForecastConditions` → `weather.marineapi.MarineForecastClient` | Reading the third-party forecast feed through the school's `ConditionsService` | Web, console |
+| Bridge | `notifications.Notification` (`BookingNotice`, `WeatherAlert`) × `DeliveryChannel` (`EmailChannel`, `SmsChannel`, `AppPushChannel`; the website records notices through `api.OutboxChannel`) | Any message type over any channel | Web, console |
+| Composite | `catalog.CourseItem`, `Lesson`, `CourseBundle` | Programs made of lessons and nested programs | Web, console |
+| Decorator | `catalog.CourseExtra` (`PrivateCoaching`, `VideoAnalysis`) | Stackable extras on any course | Web, console |
+| Facade | `frontdesk.FrontDesk` | One call to book, check the weather or return a board | Web, console |
+| Flyweight | `inventory.BoardModel`, `BoardModelCatalog` | Many boards sharing a few board model objects | Web, console |
+| Proxy | `weather.CachedConditions` | Fewer calls to the slow, rate-limited forecast API | Web, console |
+| Observer | `booking.BookingSystem` → `booking.BookingObserver` | Notifies subscribers of slot, booking and cancellation events | Web, console |
+| Strategy | `rental.RentalPricingStrategy` (`StandardRentalPricing`, `OffPeakRentalPricing`) | Swaps rental pricing calculations at runtime | Web, console |
 
-How the features connect in `TidebreakerApp`:
+Each GoF pattern has its own test in [PatternVerificationTest](src/test/java/com/tidebreaker/PatternVerificationTest.java).
+Each test checks the property that separates the pattern from its simpler look-alike: for example, Prototype
+copies share no lists, Flyweight boards share one model but keep their own ID and status, and the Proxy reaches
+the slow service only once per beach. The full write-ups are in
+[structural-patterns.md](../structural-patterns.md), [behavioral-patterns.md](../behavioral-patterns.md) and
+[section-5-prototype.md](../section-5-prototype.md). The five architectural patterns are described in
+[architectural-patterns.md](../architectural-patterns.md), and their current status is recorded in the
+[architecture review appendix](../docs/architecture-review-appendix.md).
+
+### Application workflow
+
 - Onboarded instructors are assigned to lesson plans, and check-in uses the lesson plan's instructor.
 - Booking confirmations fill in the placeholders of the approved message templates.
-- `FrontDesk.bookLesson` books the slot, assigns a board from the fleet, builds a rental with that exact board plus the matching wetsuit and leash, checks the cached forecast and sends a booking notice on the customer's preferred channel.
-- `FrontDesk.weatherCheck` cancels bookings that are no longer safe, frees their slots and boards, and sends urgent weather alerts.
+- `FrontDesk.bookLesson` delegates slot and forecast checks to the booking system, then sends a notice after the lesson and its rental are confirmed.
+- The weather-event subscriber calls `FrontDesk.reviewWeather()` to refresh conditions, cancel unsafe active bookings for the affected beach, and send simulated alerts. The compatibility method `FrontDesk.weatherCheck()` delegates to that review and returns only the cancelled bookings.
 
 ## Build and run
 
-With Maven (Java 17+):
+The build, run, test and console demonstration commands are in the root README:
+[Run the application](../README.md#run-the-application).
 
-```
-mvn package
-java -jar target/tidebreaker-app-1.0.0.jar
-```
+## Local web application
 
-Without Maven:
+`com.tidebreaker.api.http.TidebreakerServer` serves the `frontend/` pages and a JSON API from one
+server (built-in Java `HttpServer`, same origin, no CORS). Locally it listens on localhost only. It
+handles one request at a time.
 
-```
-javac -d out $(find src/main/java -name "*.java")
-java -cp out com.tidebreaker.TidebreakerApp
-```
+When the `PORT` environment variable is set (as hosting platforms such as Railway do), the server uses
+that port and listens on all network interfaces instead. `--port` still takes precedence. An invalid
+port is reported at startup with exit code 2.
+
+**Shared demo password.** When `TIDEBREAKER_DEMO_PASSWORD` is set, every page and API call asks for
+that password through the browser's sign-in prompt (HTTP Basic authentication; any user name works).
+A hosted server (`PORT` set) refuses to start without it. Local development needs no password.
+`GET /health` always answers `{"status":"ok"}` without a password and returns no data, for the hosting
+platform's health check. Keep the password in the platform's environment settings, never in the repository.
+
+**Hosting.** The Railway setup (volume, replicas, start command, variables) is in
+[DEPLOYMENT.md](../DEPLOYMENT.md).
+
+### Data
+
+- **Seed catalogue:** `src/main/resources/seed/catalog.json`. Lessons, schedule and capacities, instructors,
+  board models and individual boards, rental periods and options, package compositions, extras,
+  events with seed competition results, beaches and their starting surf conditions. Entries refer to each
+  other by ID, and the catalogue is validated at startup (unknown references, unqualified instructors and
+  duplicate slots are rejected).
+- **Runtime state:** `data/runtime/state.json` (ignored by git). It holds a copy of the seed it started
+  from and a journal of every successful change: lesson bookings, cancellations, rentals, returns,
+  event registrations and local weather updates. Rejected requests are never written.
+- **Restoring:** on startup the journal is replayed through the same Java workflows (`FrontDesk`,
+  `BookingSystem`, `RentalPackages`, `EquipmentInventory`, the event kits and the weather adapter).
+  Booking numbers, remaining places, checked-out boards, weather cancellations and notices therefore
+  come back exactly as they were, under the same validation rules. Each replayed step must reproduce
+  its original ID, otherwise the server refuses to start and explains how to reset.
+- **Safe writes:** the state is written to a temporary file and moved into place atomically. A lock
+  file stops two servers from using the same folder.
+- **Failed saves:** if a change cannot be saved, the request gets a 503 and the server stops with exit
+  code 1 instead of serving the unsaved change. The details are in the server log. Starting the server
+  again restores the last saved state.
+- **Size limit:** the journal holds at most 2,000 changes (`SurfSchoolService.MAX_SAVED_CHANGES`),
+  because it is rewritten on every change and replayed on startup. After that, changes are refused
+  with a 503 while pages keep working, until the data is reset.
+- **Reset:** start once with `--reset-data`, or stop the server and delete `data/runtime/state.json`.
+  The catalogue copy inside `state.json` is what a running school uses, so edits to the seed catalogue
+  only take effect after a reset.
+
+### API
+
+| Method and path | Purpose | Java behind it |
+| --- | --- | --- |
+| `GET /api/lessons` | Lesson types with their schedule, remaining places and current safety | `BookingSystem.remainingPlaces`, `CachedConditions` |
+| `POST /api/bookings` | Book a lesson: `{slotId, name, channel: EMAIL/SMS/APP, email?, phone?}` | `FrontDesk.bookLesson` |
+| `POST /api/bookings/{id}/cancel` | Cancel a lesson; frees the place and board | `BookingSystem.cancel` |
+| `GET /api/equipment` | Board models, boards per model, availability, rental periods and options | `EquipmentInventory`, `BoardModelCatalog` |
+| `GET /api/rentals/quote?modelId&tier&insurance&wetsuitAndLeash&offPeak` | Price a rental without renting | `RentalOrderBuilder`, pricing strategies |
+| `POST /api/rentals` | Rent a free board of a model: `{modelId, tier, name, insurance, wetsuitAndLeash, offPeak}` | `RentalPackages.rentBoard` |
+| `POST /api/rentals/{id}/return` | Return a rented board: `{conditionOk}` (default true) | `BoardRental.returnBoard` |
+| `GET /api/packages` | Packages with composition, price and hours | `CourseBundle` (Composite) |
+| `GET /api/packages/{id}/quote?privateSessions&videoAnalysis` | Price a package with extras | `PrivateCoaching`, `VideoAnalysis` (Decorator) |
+| `GET /api/events` | Events and registration counts | `CompetitionEvent.Builder` validates competitions |
+| `GET /api/events/{id}/results` | Competition standings (404 for community events) | `CompetitionKitFactory.standings` |
+| `POST /api/events/{id}/register` | Register a participant: `{name}` | the event kit's `RegistrationForm` |
+| `GET /api/conditions` | Local surf conditions per beach | `MarineForecastConditions` (Adapter) via `CachedConditions` (Proxy) |
+| `POST /api/conditions` | Publish a local reading `{beachId, waveFeet, windKnots}` and review bookings | `EventBus` → `FrontDesk.reviewWeather` |
+| `GET /api/bookings` | Saved lesson bookings, rentals, registrations and sent notices (names only: email addresses and phone numbers are never returned) | |
+| `GET /health` | Health check for the hosting platform, no password needed | |
+
+Errors are JSON `{"error": "..."}` with 400 (invalid input), 404 (unknown ID), 409 (full slot, no free
+board, unsafe conditions, already cancelled or returned), 415 (POST without a JSON body), 503 (a change
+could not be saved and the server is restarting, or the journal limit is reached) or 500. Without the
+demo password, when one is set, the server answers 401.
+
+### Supported workflows
+
+Browse lessons by level and book a time (a matching board, wetsuit and leash are reserved and a
+confirmation notice is recorded). Cancel a booking. Rent a board for an hour, a day or a week, with
+insurance, a matching wetsuit and leash, and off-peak pricing, and return it. Price a package with
+private coaching and video analysis. Register for an event and view competition results. Publish a
+local weather reading: Java cancels lessons that are no longer safe and records weather notices. All
+of it is visible on My Bookings and survives a restart.
+
+### Limitations
+
+- Weather is the local simulated marine provider, not live data. Email, SMS and app notifications are
+  simulated: they are recorded as notices instead of being sent.
+- No customer accounts: anyone with the demo password sees every saved reservation (names only) and
+  can cancel or return any of them. The forms ask visitors to enter fictional data only.
+- Not supported by the Java domain, so not offered online: booking or paying for packages, payments,
+  withdrawing an event registration, entering competition scores, completing a lesson, and repairing
+  a board returned as damaged.
+- One server per data folder, so the hosted service runs as a single replica (see `../DEPLOYMENT.md`).
+  If the server cannot be reached, the pages say so instead of showing sample data.

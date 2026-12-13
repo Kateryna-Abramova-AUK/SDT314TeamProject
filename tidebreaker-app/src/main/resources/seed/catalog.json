@@ -1,0 +1,302 @@
+{
+  "instructors": [
+    {
+      "id": "leo",
+      "name": "Leo",
+      "certification": "ISA Level 2",
+      "level": "BEGINNER"
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "certification": "ISA Level 2",
+      "level": "ADVANCED"
+    },
+    {
+      "id": "noa",
+      "name": "Noa",
+      "certification": "ISA Level 1",
+      "level": "BEGINNER"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "beginner-surf",
+      "name": "Beginner Surf Lesson",
+      "level": "BEGINNER",
+      "description": "Beach safety, pop-up practice and first whitewater rides."
+    },
+    {
+      "id": "advanced-coaching",
+      "name": "Advanced Coaching",
+      "level": "ADVANCED",
+      "description": "Practise take-off timing, wave selection and turns."
+    },
+    {
+      "id": "kids-surf",
+      "name": "Kids Surf Lesson",
+      "level": "BEGINNER",
+      "description": "A small-group lesson for ages 8 to 14 in the shallow whitewater."
+    }
+  ],
+  "schedule": [
+    {
+      "id": "slot-001",
+      "lessonId": "beginner-surf",
+      "beachId": "north-beach",
+      "instructorId": "leo",
+      "dateTime": "2027-07-17T09:00",
+      "capacity": 2
+    },
+    {
+      "id": "slot-002",
+      "lessonId": "beginner-surf",
+      "beachId": "north-beach",
+      "instructorId": "noa",
+      "dateTime": "2027-07-17T11:00",
+      "capacity": 2
+    },
+    {
+      "id": "slot-003",
+      "lessonId": "advanced-coaching",
+      "beachId": "north-beach",
+      "instructorId": "kai",
+      "dateTime": "2027-07-17T13:00",
+      "capacity": 2
+    },
+    {
+      "id": "slot-004",
+      "lessonId": "advanced-coaching",
+      "beachId": "south-point",
+      "instructorId": "kai",
+      "dateTime": "2027-07-18T09:00",
+      "capacity": 2
+    },
+    {
+      "id": "slot-005",
+      "lessonId": "kids-surf",
+      "beachId": "north-beach",
+      "instructorId": "noa",
+      "dateTime": "2027-07-17T15:00",
+      "capacity": 2
+    }
+  ],
+  "models": [
+    {
+      "id": "soft-top-cruiser",
+      "name": "Soft-top Cruiser",
+      "level": "BEGINNER",
+      "lengthFt": 9,
+      "volumeLitres": 80,
+      "material": "foam",
+      "illustration": "soft-top-cruiser.svg"
+    },
+    {
+      "id": "foam-funboard",
+      "name": "Foam Funboard",
+      "level": "BEGINNER",
+      "lengthFt": 8,
+      "volumeLitres": 65,
+      "material": "foam",
+      "illustration": "foam-funboard.svg"
+    },
+    {
+      "id": "performance-thruster",
+      "name": "Performance Thruster",
+      "level": "ADVANCED",
+      "lengthFt": 6,
+      "volumeLitres": 28,
+      "material": "PU/fibreglass",
+      "illustration": "performance-thruster.svg"
+    }
+  ],
+  "boards": [
+    {
+      "id": "SC-01",
+      "modelId": "soft-top-cruiser"
+    },
+    {
+      "id": "SC-02",
+      "modelId": "soft-top-cruiser"
+    },
+    {
+      "id": "SC-03",
+      "modelId": "soft-top-cruiser"
+    },
+    {
+      "id": "FB-01",
+      "modelId": "foam-funboard"
+    },
+    {
+      "id": "FB-02",
+      "modelId": "foam-funboard"
+    },
+    {
+      "id": "PT-01",
+      "modelId": "performance-thruster"
+    },
+    {
+      "id": "PT-02",
+      "modelId": "performance-thruster"
+    },
+    {
+      "id": "PT-03",
+      "modelId": "performance-thruster"
+    }
+  ],
+  "rates": [
+    {
+      "id": "HOURLY",
+      "label": "1 hour"
+    },
+    {
+      "id": "DAILY",
+      "label": "1 day"
+    },
+    {
+      "id": "WEEKLY",
+      "label": "1 week"
+    }
+  ],
+  "rentalOptions": {
+    "insurance": true,
+    "offPeak": true
+  },
+  "activities": [
+    {
+      "id": "pop-up",
+      "name": "Beach safety and pop-up",
+      "hours": 2,
+      "price": 45
+    },
+    {
+      "id": "whitewater",
+      "name": "Whitewater riding",
+      "hours": 2,
+      "price": 45
+    },
+    {
+      "id": "green-waves",
+      "name": "First green waves",
+      "hours": 2,
+      "price": 45
+    },
+    {
+      "id": "sunrise",
+      "name": "Sunrise yoga",
+      "hours": 1,
+      "price": 20
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset yoga",
+      "hours": 1,
+      "price": 20
+    }
+  ],
+  "packages": [
+    {
+      "id": "camp",
+      "name": "Beginner Camp",
+      "description": "An introduction to surfing at North Beach.",
+      "illustration": "camp.svg",
+      "discountPercent": 10,
+      "includes": [
+        "pop-up",
+        "whitewater",
+        "green-waves"
+      ]
+    },
+    {
+      "id": "yoga",
+      "name": "Surf & Yoga Weekend",
+      "description": "Two days on the coast with surfing and yoga.",
+      "illustration": "yoga.svg",
+      "discountPercent": 15,
+      "includes": [
+        "camp",
+        "sunrise",
+        "sunset"
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "private-coaching",
+      "name": "Private coaching"
+    },
+    {
+      "id": "video-analysis",
+      "name": "Video analysis"
+    }
+  ],
+  "events": [
+    {
+      "id": "community-surf-day",
+      "name": "Community Surf Day",
+      "kind": "COMMUNITY",
+      "beachId": "north-beach",
+      "date": "2027-07-10",
+      "description": "Meet at beach check-in for a community session."
+    },
+    {
+      "id": "summer-open",
+      "name": "Summer Open",
+      "kind": "COMPETITION",
+      "beachId": "north-beach",
+      "date": "2027-07-17",
+      "description": "A surf competition with judged heats.",
+      "permit": "P-2027-114",
+      "heats": 8,
+      "judges": [
+        "Dana",
+        "Omar",
+        "Eli"
+      ],
+      "sponsors": [
+        "Seaside Hotel",
+        "Wave Wax Co."
+      ],
+      "volunteers": 20,
+      "prizePool": 3000,
+      "results": [
+        {
+          "participant": "Jonas",
+          "score": 8.5
+        },
+        {
+          "participant": "Maya",
+          "score": 9.1
+        },
+        {
+          "participant": "Leo",
+          "score": 7.2
+        }
+      ]
+    },
+    {
+      "id": "beach-clean-up",
+      "name": "Beach Clean-Up",
+      "kind": "COMMUNITY",
+      "beachId": "north-beach",
+      "date": "2027-07-24",
+      "description": "Meet at beach check-in for a volunteer shoreline clean-up."
+    }
+  ],
+  "beaches": [
+    {
+      "id": "north-beach",
+      "name": "North Beach",
+      "station": "NB-042",
+      "waveFeet": 3,
+      "windKnots": 9
+    },
+    {
+      "id": "south-point",
+      "name": "South Point",
+      "station": "SP-017",
+      "waveFeet": 6.5,
+      "windKnots": 14
+    }
+  ]
+}

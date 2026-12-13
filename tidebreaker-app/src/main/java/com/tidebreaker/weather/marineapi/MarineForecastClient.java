@@ -12,8 +12,11 @@ public final class MarineForecastClient {
     private int requestCount = 0;
 
     public MarineForecastClient() {
-        latestObservations.put("NB-042", "WVHT=3.0ft;WSPD=9kt");
-        latestObservations.put("SP-017", "WVHT=6.5ft;WSPD=14kt");
+        this(Map.of("NB-042", "WVHT=3.0ft;WSPD=9kt", "SP-017", "WVHT=6.5ft;WSPD=14kt"));
+    }
+
+    public MarineForecastClient(Map<String, String> initialObservations) {
+        latestObservations.putAll(initialObservations);
     }
 
     public String fetchObservation(String stationCode) {

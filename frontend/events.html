@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events | Tidebreaker Surf Collective</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/events.js" defer></script>
+</head>
+<body class="page-events">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead shell">
+    <a class="brand" href="index.html" aria-label="Tidebreaker Surf Collective home">
+      <img src="assets/icons/wave-emblem.svg" alt="" width="46" height="29">
+      <span>Tidebreaker<small>Surf Collective</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="lessons.html">Lessons</a>
+      <a href="rental.html">Rental</a>
+      <a href="events.html" aria-current="page">Events</a>
+      <a href="packages.html">Packages</a>
+      <a href="bookings.html">My Bookings</a>
+    </nav>
+  </header>
+  <main class="shell" id="main">
+    <header class="page-heading">
+      <div><p class="eyebrow">03 / The Notice Board</p><h1>What’s on the coast.</h1></div>
+      <p class="heading-note">Event calendar</p>
+    </header>
+    <div class="events-spread">
+      <section class="event-poster" aria-label="Featured competition">
+        <div class="poster-frame">
+          <p class="eyebrow">Tidebreaker presents</p>
+          <h2 data-poster-title>Summer<br>Open</h2>
+          <img src="assets/illustrations/poster-break.svg" alt="" width="400" height="277">
+          <div class="poster-date"><p class="eyebrow" data-poster-date>North Beach · 17 July 2027</p><p>Surf competition</p></div>
+        </div>
+      </section>
+      <div class="event-notices">
+        <section aria-labelledby="upcoming-heading">
+          <h2 id="upcoming-heading">Upcoming events</h2>
+          <ul class="ruled-list" data-events>
+            <li><p class="state-message" role="status">Loading events…</p></li>
+          </ul>
+        </section>
+        <section class="results-panel" aria-labelledby="results-heading">
+          <div><h2 id="results-heading">Competition results</h2><p class="meta" data-results-note>Loading results…</p></div>
+          <button class="button" type="button" data-results hidden>View results</button>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+  <dialog class="preview-dialog" aria-labelledby="preview-title">
+    <p class="eyebrow" data-preview-label>Demonstration</p>
+    <h2 id="preview-title"></h2>
+    <div class="preview-body" data-preview-body></div>
+    <form method="dialog"><button class="button" autofocus>Close</button></form>
+  </dialog>
+</body>
+</html>

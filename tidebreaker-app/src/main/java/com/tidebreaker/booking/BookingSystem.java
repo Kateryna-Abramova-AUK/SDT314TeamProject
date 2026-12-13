@@ -64,6 +64,12 @@ public final class BookingSystem {
 
     public static BookingSystem getInstance() { return Holder.INSTANCE; }
 
+    /** Places still free in a slot; 0 for an unknown slot. */
+    public synchronized int remainingPlaces(String service, String time) {
+        Availability availability = slots.get(slot(service, time));
+        return availability == null ? 0 : availability.remaining;
+    }
+
     public void addObserver(BookingObserver observer) {
         observers.add(Objects.requireNonNull(observer));
     }

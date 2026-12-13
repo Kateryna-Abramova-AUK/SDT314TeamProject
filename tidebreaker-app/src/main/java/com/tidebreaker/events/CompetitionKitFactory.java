@@ -1,6 +1,7 @@
 package com.tidebreaker.events;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class CompetitionKitFactory implements EventKitFactory {
@@ -10,6 +11,18 @@ public final class CompetitionKitFactory implements EventKitFactory {
     @Override public RegistrationForm createRegistrationForm() { return new CompetitorRegistration(); }
     @Override public ScoringSystem createScoringSystem()       { return new HeatScoring(scores); }
     @Override public ResultsBoard createResultsBoard()         { return new LiveLeaderboard(scores); }
+
+    public Map<String, Double> standings() {
+        return sortedScores(scores);
+    }
+
+    private static Map<String, Double> sortedScores(Map<String, Double> scores) {
+        Map<String, Double> sorted = new LinkedHashMap<>();
+        scores.entrySet().stream().sorted(Map.Entry.<String, Double>comparingByValue().reversed()
+                .thenComparing(Map.Entry.comparingByKey()))
+                .forEach(entry -> sorted.put(entry.getKey(), entry.getValue()));
+        return sorted;
+    }
 
     private static final class CompetitorRegistration implements RegistrationForm {
         public void register(String participant) {
@@ -21,7 +34,7 @@ public final class CompetitionKitFactory implements EventKitFactory {
         private final Map<String, Double> scores;
         HeatScoring(Map<String, Double> scores) { this.scores = scores; }
         public void record(String participant, double value) {
-            if (value < 0 || value > 10) {
+            if (!Double.isFinite(value) || value < 0 || value > 10) {
                 throw new IllegalArgumentException("Judge score must be between 0 and 10");
             }
             scores.merge(participant, value, Math::max);       // best ride counts
@@ -33,9 +46,7 @@ public final class CompetitionKitFactory implements EventKitFactory {
         LiveLeaderboard(Map<String, Double> scores) { this.scores = scores; }
         public void publish() {
             System.out.println("[Competition] Live leaderboard:");
-            scores.entrySet().stream()
-                  .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
-                  .forEach(e -> System.out.println("  " + e.getKey() + " - " + e.getValue() + " pts"));
+            sortedScores(scores).forEach((name, score) -> System.out.println("  " + name + " - " + score + " pts"));
         }
     }
 }

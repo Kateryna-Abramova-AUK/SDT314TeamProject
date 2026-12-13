@@ -1,0 +1,31 @@
+# Builds the Java project and runs every test on main and on pull requests into main.
+# Deployment is not done here: Railway deploys main through its own GitHub integration.
+name: Java CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      # Compiles, runs all tests (including the server tests, which serve ../frontend) and packages the jar.
+      # Any compile error or failing test fails the job.
+      - name: Build and test
+        run: mvn -B -f tidebreaker-app/pom.xml package

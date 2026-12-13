@@ -1,0 +1,62 @@
+@media (max-width: 920px) {
+  .masthead { min-height: 78px; gap: 1rem; }
+  .brand img { width: 34px; height: auto; }
+  .event-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: .65rem; row-gap: .3rem; }
+  .event-row time { grid-column: 1; }
+  .event-row div { grid-column: 1; }
+  .event-row .button { grid-column: 2; grid-row: 1 / span 2; }
+  .experience { grid-template-columns: minmax(120px, .85fr) minmax(0, 1.65fr); }
+  .experience-art { grid-row: span 2; }
+  .experience-action { grid-column: 2; display: flex; align-items: center; gap: .65rem; justify-content: space-between; text-align: left; }
+  .experience-action .meta { margin: 0; }
+}
+
+@media (max-width: 730px) {
+  .masthead { align-items: flex-start; flex-direction: column; padding-top: 1rem; gap: .38rem; min-height: 0; }
+  .site-nav { width: 100%; justify-content: space-between; }
+  .site-nav a { padding-block: .6rem; }
+  .page-heading { display: block; }
+  .heading-note { margin-top: .6rem; text-align: left; padding: 0; }
+  .heading-note br { display: none; }
+  .home-spread, .school-spread, .rental-spread, .events-spread { grid-template-columns: minmax(0, 1fr); }
+  .map-art > img:first-child { height: auto; object-fit: contain; }
+  .services .ruled-list { height: auto; }
+  .service-link strong { font-size: 1.75rem; }
+  .lesson-plate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: .7rem 1rem; min-height: 0; }
+  .lesson-plate img { width: 100%; margin: 0; grid-column: 2; grid-row: 1 / span 2; }
+  .plate-caption { grid-column: 1; }
+  .board img { height: clamp(130px, 40vw, 275px); }
+  .board strong { align-self: center; }
+  .event-poster { justify-self: stretch; width: min(100%, 540px); }
+  .poster-frame { min-height: 365px; }
+  .poster-frame img { top: 35%; }
+  .poster-frame h2 { font-size: clamp(3.1rem, 11vw, 5.35rem); }
+}
+
+@media (max-width: 440px) {
+  .site-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 .45rem; text-align: center; }
+  .site-nav a { min-height: 44px; display: grid; align-items: center; }
+  .coast-strip { grid-template-columns: minmax(0, 1fr); }
+  .up-next { border-left: 0; border-top: 1px solid var(--rule); padding: .7rem 0 0; }
+  .lesson-row { grid-template-columns: 1.3rem minmax(0, 1fr); gap: .45rem; }
+  .lesson-row .button { grid-column: 2; justify-self: start; }
+  .filter-bar { gap: .35rem; }
+  .filter-bar .button { padding-inline: .65rem; }
+  .board { grid-template-rows: auto minmax(2.8rem, auto) auto minmax(2.3rem, auto) auto; }
+  .board .button { padding-inline: .25rem; font-size: .73rem; }
+  .board-spec { font-size: .71rem; }
+  .results-panel { flex-wrap: wrap; }
+  .experience { grid-template-columns: minmax(0, 1fr); }
+  .experience-art { grid-row: auto; max-height: 150px; overflow: hidden; }
+  .experience-action { grid-column: 1; }
+  .ticket { grid-template-columns: minmax(0, 1fr); }
+  .ticket-stub { border-left: 0; border-top: 1px dashed var(--ocean-blue); flex-direction: row; justify-content: space-between; gap: .7rem; }
+  .ticket-stub::before, .ticket-stub::after { top: 0; bottom: auto; transform: translate(-50%, -50%); }
+  .ticket-stub::after { left: 100%; }
+  .status-stamp { width: min(130px, 48%); min-height: 43px; font-size: .68rem; }
+  .site-footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 440px) {
+  .weather-fields { grid-template-columns: minmax(0, 1fr); }
+}
