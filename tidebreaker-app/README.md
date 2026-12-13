@@ -1,8 +1,8 @@
 # Tidebreaker Surf School App
 
-A Java console application for Tidebreaker Surf School. Packages are organized by business
-area, and the integrated workflows demonstrate 19 GoF implementations. The standalone
-examples in `../src/` are course references.
+The Tidebreaker Surf School Java application provides a console demonstration and serves the web
+application. The integrated workflows demonstrate 19 GoF implementations. The standalone examples
+in `../src/` are course references.
 
 ## Structure
 
@@ -11,6 +11,8 @@ tidebreaker-app/
 ├── pom.xml
 └── src/main/java/com/tidebreaker/
     ├── TidebreakerApp.java   entry point: runs one day at the school
+    ├── api/                  web application workflows and HTTP server entry point
+    ├── persistence/          local JSON state and replay journal storage
     ├── frontdesk/            one-call booking, weather check and returns for desk staff
     ├── booking/              lesson calendar shared by every sales channel
     ├── inventory/            rental board fleet (boards share board model objects)
@@ -42,24 +44,23 @@ behind the website; every pattern runs in the console demonstration.
 | Builder | `rental.RentalOrderBuilder`, `events.CompetitionEvent.Builder` | Objects with many optional parts that are validated in `build()` | Web, console |
 | Prototype | `lessons.LessonPlan` (`copy()`) | Copying an approved lesson plan before changing it | Console |
 | Prototype | `messaging.MessageTemplate` (`clone()`) | Copying approved message templates before filling them in | Web, console |
-| Adapter | `weather.MarineForecastConditions` → `weather.marineapi.MarineForecastClient` | Reading the third-party forecast feed through the school's `ConditionsService` | Web, console |
+| Adapter | `weather.MarineForecastConditions` → `weather.marineapi.MarineForecastClient` | Translating the simulated station feed into a metric beach report through `ConditionsService` | Web, console |
 | Bridge | `notifications.Notification` (`BookingNotice`, `WeatherAlert`) × `DeliveryChannel` (`EmailChannel`, `SmsChannel`, `AppPushChannel`; the website records notices through `api.OutboxChannel`) | Any message type over any channel | Web, console |
 | Composite | `catalog.CourseItem`, `Lesson`, `CourseBundle` | Programs made of lessons and nested programs | Web, console |
 | Decorator | `catalog.CourseExtra` (`PrivateCoaching`, `VideoAnalysis`) | Stackable extras on any course | Web, console |
 | Facade | `frontdesk.FrontDesk` | One call to book, check the weather or return a board | Web, console |
 | Flyweight | `inventory.BoardModel`, `BoardModelCatalog` | Many boards sharing a few board model objects | Web, console |
-| Proxy | `weather.CachedConditions` | Fewer calls to the slow, rate-limited forecast API | Web, console |
+| Proxy | `weather.CachedConditions` | Reuses recent reports and supports explicit refresh during weather review | Web, console |
 | Observer | `booking.BookingSystem` → `booking.BookingObserver` | Notifies subscribers of slot, booking and cancellation events | Web, console |
 | Strategy | `rental.RentalPricingStrategy` (`StandardRentalPricing`, `OffPeakRentalPricing`) | Swaps rental pricing calculations at runtime | Web, console |
 
 Each GoF pattern has its own test in [PatternVerificationTest](src/test/java/com/tidebreaker/PatternVerificationTest.java).
 Each test checks the property that separates the pattern from its simpler look-alike: for example, Prototype
-copies share no lists, Flyweight boards share one model but keep their own ID and status, and the Proxy reaches
-the slow service only once per beach. The full write-ups are in
+copies share no lists, Flyweight boards share one model but keep their own ID and status, and the Proxy reuses
+a fresh report for repeated lookups at the same beach. The full write-ups are in
 [structural-patterns.md](../docs/structural-patterns.md), [behavioral-patterns.md](../docs/behavioral-patterns.md) and
-[section-5-prototype.md](../docs/section-5-prototype.md). The five architectural patterns are described in
-[architectural-patterns.md](../docs/architectural-patterns.md), and their current status is recorded in the
-[architecture review appendix](../docs/architecture-review-appendix.md).
+[section-5-prototype.md](../docs/section-5-prototype.md). The implementation scope of each architectural
+example is described in [architectural-patterns.md](../docs/architectural-patterns.md).
 
 ### Application workflow
 

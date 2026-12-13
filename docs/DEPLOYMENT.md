@@ -1,7 +1,7 @@
 # Deploying Tidebreaker on Railway
 
-The whole application runs as **one Railway service**: the Java server serves the `frontend/` pages and the
-JSON API from the same address, and keeps its data in a JSON file on a persistent volume.
+The whole application runs as **one Railway service**. One Java application JAR serves the `frontend/`
+pages and the JSON API from the same address. The server keeps its JSON data on a persistent volume.
 
 | Part | What it does |
 | --- | --- |
@@ -90,10 +90,10 @@ that port.
 ## Checking a deployment
 
 1. `https://<your-domain>/health` returns `{"status":"ok"}` without a password.
-2. The home page shows live conditions (after asking for the password, if one is set).
+2. The home page shows the current locally simulated surf conditions (after asking for the password, if one is set).
 3. Book a lesson, rent a board, register for an event, and check My Bookings.
-4. Redeploy (or restart the service), then confirm the same records are there and can be cancelled or
-   returned.
+4. Redeploy (or restart the service), then confirm the same records are there. Cancel the lesson booking
+   and return the rental to check that both actions still work after restart.
 
 ## Demo access
 

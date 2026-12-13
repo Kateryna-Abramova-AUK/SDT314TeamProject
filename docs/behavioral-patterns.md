@@ -1,7 +1,8 @@
 # Behavioral Design Patterns
 
-All code is in `tidebreaker-app/` (`src/main/java/com/tidebreaker/`). Packages are named after business areas; the
-patterns are applied inside them. `TidebreakerApp` runs the whole day and shows every pattern in use.
+The maintained Java application demonstrates two GoF behavioral patterns, Observer and Strategy.
+`CompetitionRegistration` creates a `CompetitionEntry` that verifies its assigned heat time at check-in. This is
+part of the check-in Factory Method example. The GoF State pattern is outside the implemented scope.
 
 ---
 
@@ -24,8 +25,9 @@ dashboard.refresh(key);
 Every new subscriber made `BookingSystem` depend on another concrete type. Publishing and business rules were coupled.
 
 **How the pattern solves it.** `BookingSystem` maintains a list of `BookingObserver`s and publishes an immutable `BookingEvent`.
-An observer implements one method, `bookingChanged(BookingEvent)`. The demo attaches a console observer in `TidebreakerApp`; future
-audit, dashboard or analytics subscribers can register without changing booking logic.
+An observer implements one method, `bookingChanged(BookingEvent)`. The console demo registers a
+`BookingActivityLog` and prints its entries at the end of the day. The web application subscribes through
+`SurfSchoolService` to record cancellations and completions.
 
 | Aspect | Before | After |
 | --- | --- | --- |
@@ -36,20 +38,20 @@ audit, dashboard or analytics subscribers can register without changing booking 
 ### Step 2: Scenario
 
 - A slot opens, Anna and Maya book it, and midday weather cancels the beginner bookings.
-- The console observer reports every `SLOT_OPENED`, `BOOKED` and `CANCELLED` event.
-- `BookingSystem` remains responsible for availability; observers only react to the event.
+- The activity log captures `SLOT_OPENED`, `BOOKED`, `CANCELLED` and `COMPLETED` events.
+- `BookingSystem` remains responsible for availability. Observers react to the published events.
 - **Role of the pattern:** let interested parts react to booking state changes without owning the booking workflow.
 
 ```
 BookingSystem ──publishes──► BookingEvent
       │                           │
       └──► BookingObserver(s) ◄───┘
-            └─ console event output
+            └─ BookingActivityLog
 ```
 
 ### Step 3: Java Code
 
-Package `booking/`: `BookingSystem`, `BookingObserver`, `BookingEvent` (`SLOT_OPENED`, `BOOKED`, `CANCELLED`).
+The `booking/` package contains `BookingSystem`, `BookingObserver`, `BookingEvent` and `BookingActivityLog`.
 
 ---
 
@@ -57,44 +59,51 @@ Package `booking/`: `BookingSystem`, `BookingObserver`, `BookingEvent` (`SLOT_OP
 
 ### Step 1: Purpose and Design Improvement
 
-**Why this pattern.** Rental totals can vary with pricing rules. Hourly, daily and weekly rates already vary by tier, and promotions
-or member discounts can vary independently of the rental order contents.
+**Why this pattern.** The rental desk needs to price the same equipment and extras at a standard or off-peak
+rate. The hourly, daily or weekly tier applies to either rate.
 
-**Problem in the original code.** Pricing choices were buried in `RentalOrderBuilder`:
+**Problem in a design without Strategy.** The builder would have to handle every price rule itself.
 
 ```java
-// original design
-double base = board + wetsuit + leash;
-return new RentalOrder(this, base * tier.multiplier); // every rule uses the same branch
+// Hypothetical pricing inside the builder
+double total = base * tier.multiplier;
+if (offPeak) {
+    total *= 0.90;
+}
 ```
 
-Adding another promotion would require another conditional or a second copy of the build method. Pricing rules could not be supplied
-per order.
+Adding a price rule would require editing the builder, which already validates selections and assembles orders.
 
-**How the pattern solves it.** `RentalPricingStrategy` defines `apply(basePrice)`. `StandardRentalPricing` implements the selected
-`PricingTier` multiplier, while `RentalOrderBuilder.withPricingStrategy(...)` allows an order to replace that rule at runtime.
-The demo adds a 10% off-peak lambda to a valid rental.
+**How the pattern solves it.** `RentalPricingStrategy.apply(double basePrice)` calculates the total.
+`RentalOrderBuilder.build()` validates the selections, sums their base prices, applies the selected
+strategy and checks that the result is finite and non-negative. The builder defaults to
+`StandardRentalPricing`, which multiplies the base price by the `PricingTier` multiplier
+(hourly × 1, daily × 4, weekly × 20). `withPricingStrategy(...)` lets the caller supply
+`OffPeakRentalPricing`, which uses the standard tier price and applies a 10% discount.
 
 | Aspect | Before | After |
 | --- | --- | --- |
 | Maintainability | Multipliers are embedded in the builder | Each pricing rule is isolated |
 | Flexibility | New promotion requires builder changes | Pass a new strategy to one order |
-| Reusability | Pricing cannot vary by order | Builder builds the common order, strategy calculates the total |
+| Reusability | The pricing branches live inside order assembly | The same builder can use either calculation |
 
 ### Step 2: Scenario
 
-- The standard hourly, daily and weekly tiers multiply a rental's item base.
-- Leo uses a 10% off-peak strategy for a valid board-and-insurance rental.
-- The order validation and item list stay unchanged; only the `apply(...)` calculation changes.
+- In the console demo, Leo rents board `SC-03` with insurance at the hourly off-peak rate.
+- The board costs $25 and insurance adds $12. The standard hourly total is $37.00. Applying
+  the 10% discount gives $33.30.
+- In the web application, the off-peak option selects the same strategy for rental quotes and reservations.
 - **Role of the pattern:** select a pricing algorithm independently of the object that is being built.
 
 ```
 RentalOrderBuilder
   └── RentalPricingStrategy
        ├── StandardRentalPricing
-       └── off-peak lambda supplied by the caller
+       └── OffPeakRentalPricing ──uses──► StandardRentalPricing
 ```
 
 ### Step 3: Java Code
 
-Package `rental/`: `RentalPricingStrategy`, `StandardRentalPricing`, `RentalOrderBuilder.withPricingStrategy(...)`.
+The `rental/` package contains `RentalPricingStrategy`, `StandardRentalPricing`,
+`OffPeakRentalPricing`, `PricingTier` and `RentalOrderBuilder`. The walk-in example runs in
+`TidebreakerApp`. `SurfSchoolService` selects the strategy for web requests.

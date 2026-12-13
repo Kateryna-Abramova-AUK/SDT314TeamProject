@@ -12,10 +12,10 @@ competitions and a customer service team.
 | `frontend/` | Website (HTML, CSS, vanilla JavaScript), served by the Java server. The whole application is hosted on Railway: see [DEPLOYMENT.md](docs/DEPLOYMENT.md). |
 | `data/runtime/` | Saved local state of the web application (not committed). |
 | `railpack.json` | Build and start settings for Railway's Railpack builder: see [DEPLOYMENT.md](docs/DEPLOYMENT.md). |
-| `docs/section-5-prototype.md` | Write-up for the Prototype pattern. |
-| `docs/structural-patterns.md` | Write-up for the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy). |
-| `docs/behavioral-patterns.md` | Write-up for the behavioral patterns (Observer, Strategy). |
-| `docs/architectural-patterns.md` | Write-up for the architectural patterns (Layered Architecture, Client-Server, MVC, Microservices, Event-Driven Architecture). |
+| [Prototype write-up](docs/section-5-prototype.md) | Lesson plans and message templates. |
+| [Structural patterns](docs/structural-patterns.md) | Adapter, Bridge, Composite, Decorator, Facade, Flyweight and Proxy. |
+| [Behavioral patterns](docs/behavioral-patterns.md) | Observer and Strategy. |
+| [Architectural patterns](docs/architectural-patterns.md) | Layered Architecture, Client-Server, MVC, and Event-Driven Architecture in Tidebreaker, plus Microservices as a design example. |
 
 ## Run the application
 

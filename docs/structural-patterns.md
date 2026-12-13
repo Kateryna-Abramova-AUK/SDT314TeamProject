@@ -9,45 +9,50 @@ patterns are applied inside them. `TidebreakerApp` runs the whole day and shows 
 
 ### Step 1: Purpose and Design Improvement
 
-**Why this pattern.** Lessons depend on surf conditions. Tidebreaker buys forecasts from a regional marine provider whose client library
-cannot be changed, and its interface does not match how the school works.
+**Why this pattern.** Booking and safety checks need surf conditions by beach in metric units. The marine
+provider's simulated feed identifies locations by station code and reports measurements in feet and knots.
+`MarineForecastClient` is an in-process simulator backed by local observations. The application makes no
+external weather API calls.
 
-**Problem in the original code.** Every class that needed conditions called the provider directly and converted its data itself:
+**Problem in a design without Adapter.** Each caller would need to fetch and convert the station observation.
 
 ```java
-// original design
+// Hypothetical conversion at the point of use
 String raw = marineClient.fetchObservation("NB-042");          // station codes, not beach names
 double feet = Double.parseDouble(raw.split(";")[0].replace("WVHT=", "").replace("ft", ""));
 double meters = feet * 0.3048;                                  // repeated in booking, desk and safety code
 ```
 
-The station codes, the text format and the unit conversions (feet → metres, knots → km/h) were copied wherever conditions were needed.
-If the provider changes its format, or the school changes provider, every copy has to change.
+Repeating this code would spread the station mapping, the text format and both unit conversions across
+booking and weather review.
 
 **How the pattern solves it.** The school defines its own interface, `ConditionsService.currentReport(beach)`, which returns a `SurfReport`
 in metres and km/h. `MarineForecastConditions` implements that interface and translates calls for the provider's
-`MarineForecastClient`: it maps the beach to a station, parses the text and converts the units. The rest of the app only uses `ConditionsService`.
+`MarineForecastClient` by mapping the beach to a station, calling `fetchObservation(stationCode)`,
+parsing `WVHT` and `WSPD` and converting feet to metres (× 0.3048) and knots to km/h (× 1.852).
 
 | Aspect | Before | After |
 | --- | --- | --- |
 | Maintainability | Parsing and conversions copied in many classes | One class knows the provider's format |
 | Flexibility | Changing provider means editing all callers | Write a new class that implements `ConditionsService` |
-| Code organization | Provider details everywhere | Third-party code isolated in `weather.marineapi` |
+| Code organization | Provider details spread across callers | Simulator and translation have separate classes |
 
 ### Step 2: Scenario
 
-- The front desk checks conditions when it books a lesson, and again before the session.
-- The school thinks in beach names, metres and km/h; the provider uses station codes, feet and knots.
-- The provider's client library is third-party code and cannot be modified.
-- **Role of the pattern:** `MarineForecastConditions` converts the provider's interface into the school's `ConditionsService`.
+- Booking and weather review request the report through `ConditionsService`.
+- A report for North Beach uses station `NB-042`. An observation of `WVHT=3.0ft;WSPD=9kt` becomes
+  0.9144 metres of wave height and 16.668 km/h of wind.
+- **Role of the pattern.** Translate the simulator's station-based feed into the school's beach-based report.
 
 ```
-FrontDesk ──► ConditionsService ◄── MarineForecastConditions ──► MarineForecastClient (third-party)
+FrontDesk ──► ConditionsService ◄── MarineForecastConditions ──► MarineForecastClient (simulator)
 ```
 
 ### Step 3: Java Code
 
-Package `weather/`: `ConditionsService`, `SurfReport`, `MarineForecastConditions`; package `weather/marineapi/`: `MarineForecastClient`.
+The `weather/` package contains `ConditionsService`, `SurfReport` and `MarineForecastConditions`.
+`MarineForecastClient` is in `weather/marineapi/`.
+[Maintained weather source](../tidebreaker-app/src/main/java/com/tidebreaker/weather)
 
 ---
 
@@ -242,8 +247,8 @@ Package `frontdesk/`: `FrontDesk`, `BookingSummary`.
 
 ### Step 1: Purpose and Design Improvement
 
-**Why this pattern.** The school owns 80 rental boards but only 3 board models. Every board of a model has the same specification;
-only the board ID and its status differ.
+**Why this pattern.** The console demo registers 80 rental boards across 3 models. Boards of the same
+model share a specification. Each board has its own ID and availability.
 
 **Problem in the original code.** Each board object stored its full specification:
 
@@ -274,7 +279,8 @@ stores only what is unique per board (extrinsic state: ID and status) plus a ref
 
 ### Step 3: Java Code
 
-Package `inventory/`: `BoardModel`, `BoardModelCatalog`, `EquipmentInventory` (`registerBoard`, `checkOutBoardFor`, `describeBoard`).
+The `inventory/` package contains `BoardModel`, `BoardModelCatalog` and `EquipmentInventory`.
+`RentalPackages.rentLessonKit(...)` uses `availableBoardFor(...)` and issues the board through `checkOut(...)`.
 
 ---
 
@@ -282,33 +288,33 @@ Package `inventory/`: `BoardModel`, `BoardModelCatalog`, `EquipmentInventory` (`
 
 ### Step 1: Purpose and Design Improvement
 
-**Why this pattern.** The marine provider's API is slow and rate-limited, but the front desk asks for conditions on every booking and every
-weather check. Conditions change slowly, so a report is good for about 30 minutes.
+**Why this pattern.** Booking repeatedly asks for conditions at the same beach. A proxy demonstrates how
+Tidebreaker can reuse recent observations between lookups. The console and web workflows use a 30-minute
+cache with the simulated provider.
 
-**Problem in the original code.** Every call went to the remote API:
+**Problem in a design without Proxy.** Each lookup would call the adapter and fetch another observation.
 
 ```java
-// original design
-SurfReport r = new MarineForecastConditions(client).currentReport(beach);   // a network request for every booking
+// An uncached report lookup
+SurfReport r = new MarineForecastConditions(client).currentReport(beach);
 ```
 
-A busy morning used up the request quota, and every booking waited on the network.
-
-**How the pattern solves it.** `CachedConditions` implements the same `ConditionsService` interface and wraps the real service. It
-returns the stored report while it is younger than the maximum age, and only calls the real service when the report is missing or old.
-`invalidate(beach)` forces a fresh reading when a lifeguard reports a change. `FrontDesk` cannot tell it is talking to a proxy.
+**How the pattern solves it.** `CachedConditions` implements `ConditionsService` and wraps the adapter.
+`currentReport(beach)` reuses a report until it expires. `refreshReport(beach)` invalidates that beach's
+entry, fetches a fresh report and caches it. `FrontDesk.reviewWeather()` uses this explicit refresh.
 
 | Aspect | Before | After |
 | --- | --- | --- |
-| Performance | 1 remote request per lookup | 2 remote requests for 5 lookups in the demo run |
+| Provider calls | Every lookup fetches an observation | Repeated lookups use the cached observation until expiration or refresh |
 | Flexibility | Caching would need changes in each caller | Added by wrapping; callers unchanged |
 | Code organization | Caching mixed with business logic | Caching in its own class |
 
 ### Step 2: Scenario
 
-- Three bookings and the morning check need conditions; only the first lookup reaches the provider.
-- At midday the lifeguard radios that the swell is building; the desk invalidates the cache and the next check gets fresh data.
-- **Role of the pattern:** control access to an expensive remote service through a stand-in with the same interface.
+- Repeated booking lookups at a beach can use the same cached report.
+- The morning review explicitly refreshes the report. At midday, a simulated observation changes and the
+  weather event triggers another refresh.
+- **Role of the pattern.** Control access to the underlying source through the same interface.
 
 ```
 FrontDesk ──► ConditionsService ◄── CachedConditions ──wraps──► MarineForecastConditions ──► provider

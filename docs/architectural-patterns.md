@@ -1,7 +1,7 @@
 # Architectural Design Patterns
 
-The Tidebreaker application is intentionally small, but its organization demonstrates five architectural patterns. The patterns can
-coexist: business modules are layered, clients call an API, and domain changes can be communicated through events.
+Tidebreaker runs as a single Java application. The sections describe the architectural roles in the console
+demo and web application, including where the code illustrates a boundary within the same process.
 
 ---
 
@@ -9,21 +9,22 @@ coexist: business modules are layered, clients call an API, and domain changes c
 
 ### Purpose and Design Improvement
 
-**Why this pattern.** A single class should not mix console output, application workflows, business rules and third-party access.
+**Why this pattern.** Layered architecture separates console output, application workflows, business rules and provider access.
 Layered architecture assigns responsibilities to separate levels and keeps dependencies directed inward.
 
-**Problem in an unlayered design.** `TidebreakerApp`, booking, rental, inventory and provider HTTP details would be mixed in one class.
+**Problem in an unlayered design.** Console output, HTTP request handling, booking, rental, inventory and provider details would be mixed in one class.
 Changing provider parsing or adding an interface would spread across business workflows.
 
-**How the pattern solves it.** The app uses presentation (`TidebreakerApp` and MVC views), application (`FrontDesk`),
-domain (`BookingSystem`, `CourseBundle`, `EquipmentInventory`) and infrastructure (`weather/marineapi`) roles.
+**How the pattern solves it.** The app separates presentation, application coordination, domain rules and
+infrastructure. The separation is partial. The console workflows still print directly from
+`StaffOnboarding`, `AttendeeRegistration` and `EventDesk`.
 
 | Layer | Tidebreaker role | Examples |
 | --- | --- | --- |
-| Presentation | Console entry point and MVC view | `TidebreakerApp`, `ConsoleBookingView` |
-| Application | Coordinates domain services | `FrontDesk` |
+| Presentation | Console output and HTTP request handling | `TidebreakerApp`, `ConsoleBookingView`, `ApiHandler` |
+| Application | Coordinates domain services | `FrontDesk`, `SurfSchoolService` |
 | Domain | Business rules and state | `BookingSystem`, `RentalOrder`, `EquipmentInventory` |
-| Infrastructure | External provider details | `MarineForecastClient`, `MarineForecastConditions` |
+| Infrastructure | Simulated forecast feed and JSON file storage | `MarineForecastClient`, `MarineForecastConditions`, `LocalStore` |
 
 ### Scenario
 
@@ -34,8 +35,8 @@ domain (`BookingSystem`, `CourseBundle`, `EquipmentInventory`) and infrastructur
 
 ### Java Code
 
-The package roles are `architecture/mvc/`, `frontdesk/`, `booking/`, `inventory/`, `catalog/`, `rental/`, and
-`weather/marineapi/`.
+The principal packages are `architecture/mvc/`, `api/http/`, `api/`, `frontdesk/`, `booking/`,
+`inventory/`, `catalog/`, `rental/`, `weather/` and `persistence/`.
 
 ---
 
@@ -43,28 +44,31 @@ The package roles are `architecture/mvc/`, `frontdesk/`, `booking/`, `inventory/
 
 ### Purpose and Design Improvement
 
-**Why this pattern.** Desktop, phone and future web clients should not manipulate `BookingSystem` directly. A client sends requests
-through an API, and the server owns access to the calendar.
+**Why this pattern.** A client submits a booking through a contract while the server controls access to the
+calendar.
 
 **Problem.** If every channel has direct `BookingSystem` access, adding validation or authorization to one channel would create
 inconsistent behavior.
 
-**How the pattern solves it.** `BookingApi` is the server contract. `InMemoryBookingServer` wraps `BookingSystem`, and
-`BookingClient` exposes a client-facing request interface.
+**How the pattern solves it.** In the console example, `BookingClient` calls the `BookingApi` contract.
+`InMemoryBookingServer` delegates to `FrontDesk` in the same JVM. In the web application, the browser sends
+HTTP requests with JSON to `TidebreakerServer`. Its `ApiHandler` dispatches requests to `SurfSchoolService`.
 
 ```
-BookingClient ──► BookingApi ──► InMemoryBookingServer ──► BookingSystem
+Console: BookingClient ──► BookingApi ──► InMemoryBookingServer ──► FrontDesk
+Web:     Browser ──HTTP/JSON──► TidebreakerServer / ApiHandler ──► SurfSchoolService
 ```
 
 ### Scenario
 
-- A desk or app client opens a slot or submits a booking through `BookingClient`.
-- The client does not know the internal map or singleton implementation.
-- The server owns the real booking state and can later be replaced with a network implementation.
+- The console demo opens a slot and submits a booking through `BookingClient`.
+- The browser submits a booking to `POST /api/bookings`. The Java server applies the booking rules and
+  returns a JSON response.
 
 ### Java Code
 
-Package `architecture/clientserver/`: `BookingApi`, `InMemoryBookingServer`, `BookingClient`.
+The console example uses `BookingApi`, `InMemoryBookingServer` and `BookingClient` in
+`architecture/clientserver/`. The HTTP application uses `TidebreakerServer` and `ApiHandler` in `api/http/`.
 
 ---
 
@@ -75,19 +79,20 @@ Package `architecture/clientserver/`: `BookingApi`, `InMemoryBookingServer`, `Bo
 **Why this pattern.** User-interface formatting and request handling should not be placed inside domain classes.
 MVC separates model state, user actions and display.
 
-**How the pattern solves it.** `BookingSystem` is the model, `BookingController` handles a booking request and
-`BookingView`/`ConsoleBookingView` formats the response.
+**How the pattern solves it.** `BookingSystem` owns the booking model. For console lesson booking,
+`BookingController` handles the action through `BookingClient` and calls `BookingView` to display the
+confirmation. `ConsoleBookingView` implements the view.
 
 ```
-Client/UI ──► BookingController ──► BookingSystem (model)
-                                      │
-                                      └──► BookingView
+Console ──► BookingController ──► BookingClient ──► booking workflow
+                    └──► BookingView.showConfirmation(...)
 ```
 
 ### Scenario
 
-A UI asks the controller to book a customer. The controller calls the model, receives a `Confirmation`, and sends it to the view.
-The console view can be replaced by a web or GUI view without changing the model.
+The console asks the controller to book a customer. The controller receives a `BookingSummary` from
+`BookingClient.bookLesson(...)` and passes its `Confirmation` to the view. This MVC example covers console
+lesson booking.
 
 ### Java Code
 
@@ -95,20 +100,23 @@ Package `architecture/mvc/`: `BookingController`, `BookingView`, `ConsoleBooking
 
 ---
 
-## 4. Microservices
+## 4. Microservices as an architectural example
 
 ### Purpose and Design Improvement
 
-**Why this pattern.** Tidebreaker has several independently deployable business capabilities: booking, inventory, rentals,
-notifications and weather. Microservice boundaries prevent one module from becoming a single undifferentiated service.
+**Why this pattern is discussed.** A microservices design allows business capabilities to be independently
+deployed. Tidebreaker's booking, inventory, rental, notification and weather packages illustrate possible
+boundaries for that design.
 
-**Problem.** A monolith can grow until a catalog change forces a deployment of booking, weather and inventory code together.
+**Problem addressed by the pattern.** In a single deployable application, changing one capability requires
+releasing the whole application.
 
-**How the pattern solves it.** The current in-process application organizes these capabilities as module boundaries with explicit
-facades. `BookingSystem`, `EquipmentInventory`, `FrontDesk`, `MessageLibrary` and `ConditionsService` are the seeds of separate
-services. A later deployment can replace local calls with API or event adapters without rewriting domain classes.
+**Current implementation.** Tidebreaker is packaged as one Java application JAR with Gson as a runtime
+dependency. One Railway service runs that JAR, serves the frontend and JSON API, and uses the `/data`
+volume for runtime data. The business packages share a JVM and a release. Independent deployment and
+scaling of those packages are outside the implemented scope. [Railway deployment](DEPLOYMENT.md)
 
-| Candidate service | Current boundary | Shared contract |
+| Business capability | Current Java package | Example boundary |
 | --- | --- | --- |
 | Booking | `booking/` | `BookingSystem`, `Confirmation` |
 | Inventory | `inventory/` | `EquipmentInventory` |
@@ -118,11 +126,13 @@ services. A later deployment can replace local calls with API or event adapters 
 
 ### Scenario
 
-The Booking and Inventory services can scale independently while the Front Desk application coordinates the user workflow.
+When the user books a lesson, `FrontDesk` coordinates booking and inventory through Java calls in the
+same process. A change to either package is deployed through the same Railway service.
 
 ### Java Code
 
-The business areas above are already package-separated and use explicit interfaces at important boundaries.
+The packages in the table illustrate the current module boundaries. `railpack.json` defines the single
+application build and start command. [Railpack configuration](../railpack.json)
 
 ---
 
@@ -136,9 +146,10 @@ facts rather than call every consumer.
 **Problem.** If `FrontDesk.weatherCheck()` directly updates dashboards, reservations, inventory and analytics, one workflow owns
 all downstream behavior and becomes harder to extend.
 
-**How the pattern solves it.** `EventBus` stores subscribers by event type and publishes a `DomainEvent`. The demo publishes
-`WEATHER_CHANGED` after a lifeguard reports a swell change; subscribers react asynchronously in concept and independently of the
-publisher.
+**How the pattern solves it.** `EventBus` stores subscribers by event type and delivers each
+`DomainEvent` synchronously on the publishing thread. Delivery is in-process. The web application's
+JSON journal records the weather update operation for replay at startup. The bus itself keeps no event
+history.
 
 | Aspect | Before | After |
 | --- | --- | --- |
@@ -150,13 +161,15 @@ publisher.
 
 1. The lifeguard reports building swell.
 2. `TidebreakerApp` publishes `WEATHER_CHANGED`.
-3. The event listener prints and future weather, booking, inventory or analytics listeners can react.
-4. The existing weather check still performs the synchronous safety workflow.
+3. The console listener logs the change. The review listener for the affected beach calls
+   `FrontDesk.reviewWeather()`.
+4. The review refreshes the report, cancels unsafe bookings, releases their places and boards, and
+   issues simulated alerts. A local weather update in the web application triggers the same review.
 
 ```
 TidebreakerApp ──publish──► EventBus ──► WEATHER_CHANGED listeners
                                         ├── console listener
-                                        └── future notification/listener modules
+                                        └── beach weather review ──► FrontDesk
 ```
 
 ### Java Code
