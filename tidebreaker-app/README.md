@@ -56,9 +56,9 @@ Each GoF pattern has its own test in [PatternVerificationTest](src/test/java/com
 Each test checks the property that separates the pattern from its simpler look-alike: for example, Prototype
 copies share no lists, Flyweight boards share one model but keep their own ID and status, and the Proxy reaches
 the slow service only once per beach. The full write-ups are in
-[structural-patterns.md](../structural-patterns.md), [behavioral-patterns.md](../behavioral-patterns.md) and
-[section-5-prototype.md](../section-5-prototype.md). The five architectural patterns are described in
-[architectural-patterns.md](../architectural-patterns.md), and their current status is recorded in the
+[structural-patterns.md](../docs/structural-patterns.md), [behavioral-patterns.md](../docs/behavioral-patterns.md) and
+[section-5-prototype.md](../docs/section-5-prototype.md). The five architectural patterns are described in
+[architectural-patterns.md](../docs/architectural-patterns.md), and their current status is recorded in the
 [architecture review appendix](../docs/architecture-review-appendix.md).
 
 ### Application workflow
@@ -85,12 +85,12 @@ port is reported at startup with exit code 2.
 
 **Shared demo password.** When `TIDEBREAKER_DEMO_PASSWORD` is set, every page and API call asks for
 that password through the browser's sign-in prompt (HTTP Basic authentication; any user name works).
-A hosted server (`PORT` set) refuses to start without it. Local development needs no password.
+When it is not set, or is blank, access is open, both locally and when hosted.
 `GET /health` always answers `{"status":"ok"}` without a password and returns no data, for the hosting
 platform's health check. Keep the password in the platform's environment settings, never in the repository.
 
 **Hosting.** The Railway setup (volume, replicas, start command, variables) is in
-[DEPLOYMENT.md](../DEPLOYMENT.md).
+[DEPLOYMENT.md](../docs/DEPLOYMENT.md).
 
 ### Data
 
@@ -158,10 +158,10 @@ of it is visible on My Bookings and survives a restart.
 
 - Weather is the local simulated marine provider, not live data. Email, SMS and app notifications are
   simulated: they are recorded as notices instead of being sent.
-- No customer accounts: anyone with the demo password sees every saved reservation (names only) and
+- No customer accounts: anyone who can open the site sees every saved reservation (names only) and
   can cancel or return any of them. The forms ask visitors to enter fictional data only.
 - Not supported by the Java domain, so not offered online: booking or paying for packages, payments,
   withdrawing an event registration, entering competition scores, completing a lesson, and repairing
   a board returned as damaged.
-- One server per data folder, so the hosted service runs as a single replica (see `../DEPLOYMENT.md`).
+- One server per data folder, so the hosted service runs as a single replica (see [DEPLOYMENT.md](../docs/DEPLOYMENT.md)).
   If the server cannot be reached, the pages say so instead of showing sample data.

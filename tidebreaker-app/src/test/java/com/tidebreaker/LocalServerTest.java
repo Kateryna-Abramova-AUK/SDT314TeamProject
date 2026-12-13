@@ -34,7 +34,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * singletons out of this test JVM, and stopping the process is a genuine restart.
  */
 class LocalServerTest {
-    private static final Pattern READY = Pattern.compile("ready at (http://localhost:\\d+/)");
+    /** The local ready line ("ready at http://localhost:N/") or the hosted one ("ready on port N"). */
+    private static final Pattern READY = Pattern.compile("ready (?:at http://localhost:|on port )(\\d+)");
     private static final HttpClient HTTP = HttpClient.newHttpClient();
 
     @TempDir Path data;
@@ -196,12 +197,13 @@ class LocalServerTest {
     }
 
     @Test
-    void aHostedServerDoesNotStartWithoutTheDemoPassword() throws Exception {
-        Process server = launch(Map.of("PORT", "0"));
-        assertTrue(server.waitFor(30, TimeUnit.SECONDS));
-        String output = new String(server.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertEquals(2, server.exitValue());
-        assertTrue(output.contains("TIDEBREAKER_DEMO_PASSWORD"), output);
+    void aHostedServerWithoutADemoPasswordIsOpen() throws Exception {
+        start(Map.of("PORT", "0", "TIDEBREAKER_DEMO_PASSWORD", "  "));   // a blank password counts as none
+        assertEquals(200, get("lessons").statusCode(), "the API needs no password");
+        assertEquals(200, HTTP.send(HttpRequest.newBuilder(URI.create(base + "index.html")).build(),
+                HttpResponse.BodyHandlers.discarding()).statusCode(), "nor do the pages");
+        assertEquals(200, HTTP.send(HttpRequest.newBuilder(URI.create(base + "health")).build(),
+                HttpResponse.BodyHandlers.discarding()).statusCode());
     }
 
     @Test
@@ -313,7 +315,7 @@ class LocalServerTest {
             seen.append(line).append('\n');
             Matcher ready = READY.matcher(line);
             if (ready.find()) {
-                base = ready.group(1);
+                base = "http://localhost:" + ready.group(1) + "/";
                 Thread drain = new Thread(() -> {
                     try {
                         output.transferTo(java.io.Writer.nullWriter());

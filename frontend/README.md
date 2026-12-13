@@ -29,5 +29,5 @@ The frontend uses HTML, CSS, vanilla JavaScript and local SVGs. It has no instal
 
 Lessons, schedules, boards, prices, packages, events, results, conditions and reservations come from Java; the pages
 never calculate a price or decide availability. Surf conditions are local demonstration readings, and notifications are
-recorded on My Bookings instead of being sent. Access to the hosted site is protected by a shared demo password, but
+recorded on My Bookings instead of being sent. The hosted site can be protected by a shared demo password, but
 there are no customer accounts and no payment, and packages are priced but not booked online.

@@ -9,13 +9,13 @@ competitions and a customer service team.
 | --- | --- |
 | `tidebreaker-app/` | The application: one Java project where all patterns are used together. See its [README](tidebreaker-app/README.md). |
 | `src/` | Earlier standalone creational pattern examples, one package per pattern (Singleton, Factory Method, Abstract Factory, Builder, Prototype). Kept for reference; they are not built or run. The maintained versions are in `tidebreaker-app/`. |
-| `frontend/` | Website (HTML, CSS, vanilla JavaScript), served by the Java server. The whole application is hosted on Railway: see [DEPLOYMENT.md](DEPLOYMENT.md). |
+| `frontend/` | Website (HTML, CSS, vanilla JavaScript), served by the Java server. The whole application is hosted on Railway: see [DEPLOYMENT.md](docs/DEPLOYMENT.md). |
 | `data/runtime/` | Saved local state of the web application (not committed). |
-| `railpack.json` | Build and start settings for Railway's Railpack builder: see [DEPLOYMENT.md](DEPLOYMENT.md). |
-| `section-5-prototype.md` | Write-up for the Prototype pattern. |
-| `structural-patterns.md` | Write-up for the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy). |
-| `behavioral-patterns.md` | Write-up for the behavioral patterns (Observer, Strategy). |
-| `architectural-patterns.md` | Write-up for the architectural patterns (Layered Architecture, Client-Server, MVC, Microservices, Event-Driven Architecture). |
+| `railpack.json` | Build and start settings for Railway's Railpack builder: see [DEPLOYMENT.md](docs/DEPLOYMENT.md). |
+| `docs/section-5-prototype.md` | Write-up for the Prototype pattern. |
+| `docs/structural-patterns.md` | Write-up for the structural patterns (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy). |
+| `docs/behavioral-patterns.md` | Write-up for the behavioral patterns (Observer, Strategy). |
+| `docs/architectural-patterns.md` | Write-up for the architectural patterns (Layered Architecture, Client-Server, MVC, Microservices, Event-Driven Architecture). |
 
 ## Run the application
 
@@ -43,7 +43,7 @@ The options are:
 | `--frontend DIR` | Folder with the website | `frontend` or `../frontend` |
 | `--reset-data` | Return to the seed catalogue, discarding saved bookings, rentals and registrations | |
 
-Locally the server listens on localhost only, and no password is needed. Bookings, rentals and
+Locally the server listens on localhost only. No password is needed unless `TIDEBREAKER_DEMO_PASSWORD` is set. Bookings, rentals and
 registrations are saved in `data/runtime/` and restored on the next start. How data is saved, and the API,
 are described in the [app README](tidebreaker-app/README.md#local-web-application).
 
@@ -65,4 +65,4 @@ java -cp out com.tidebreaker.TidebreakerApp
 **Tests:** `mvn -f tidebreaker-app/pom.xml test` runs the pattern tests, the lifecycle tests and
 `LocalServerTest`, which starts the real server in a separate JVM, books, cancels, rents and restarts it.
 
-**Hosted demo** (Railway, protected by a shared demo password): see [DEPLOYMENT.md](DEPLOYMENT.md).
+**Hosted demo** (Railway, optionally protected by a shared demo password): see [DEPLOYMENT.md](docs/DEPLOYMENT.md).

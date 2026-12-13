@@ -30,7 +30,7 @@ import java.security.MessageDigest;
  * A hosting platform such as Railway sets PORT, and then the server listens on all network interfaces.
  *
  * <p>When TIDEBREAKER_DEMO_PASSWORD is set, every page and API call asks for that shared password
- * (HTTP Basic authentication, any user name). A hosted server refuses to start without it.
+ * (HTTP Basic authentication, any user name). When it is absent or blank, access is open, locally and hosted.
  * GET /health always answers without a password, for the platform's health check; it reveals no data.
  */
 public final class TidebreakerServer {
@@ -42,17 +42,13 @@ public final class TidebreakerServer {
         String portVariable = System.getenv("PORT");
         boolean hosted = portVariable != null && !portVariable.isBlank();
         String password = System.getenv(PASSWORD_VARIABLE);
-        boolean passwordProtected = password != null && !password.isEmpty();
+        boolean passwordProtected = password != null && !password.isBlank();
         int port = 8080;
         Path data = null;
         Path frontend = null;
         boolean reset = false;
         try {
             if (hosted) port = parsePort(portVariable.trim(), "The PORT environment variable");
-            if (hosted && !passwordProtected) {
-                throw new IllegalArgumentException("Set the " + PASSWORD_VARIABLE + " environment variable: a hosted"
-                        + " server is only started behind the shared demo password");
-            }
             for (int i = 0; i < args.length; i++) {
                 switch (args[i]) {
                     case "--port" -> port = parsePort(value(args, ++i), "--port");
