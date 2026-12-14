@@ -1,8 +1,11 @@
 # Tidebreaker Surf School App
 
 The Tidebreaker Surf School Java application provides a console demonstration and serves the web
-application. The integrated workflows demonstrate 19 GoF implementations. The standalone examples
-in `../src/` are course references.
+application. The integrated workflows demonstrate 19 GoF implementations. This is the canonical
+implementation. The two standalone examples in `../src/` are historical and are not built: they show the
+earlier gear Abstract Factory, which also created the surfboard, and the earlier rental Builder, which priced
+orders itself. Here, boards come from `inventory.EquipmentInventory`, pricing is a `rental.RentalPricingStrategy`,
+and `rental.RentalPackages` combines a `gear.GearKit` with an inventory board.
 
 ## Structure
 
@@ -102,7 +105,7 @@ platform's health check. Keep the password in the platform's environment setting
   duplicate slots are rejected).
 - **Runtime state:** `data/runtime/state.json` (ignored by git). It holds a copy of the seed it started
   from and a journal of every successful change: lesson bookings, cancellations, rentals, returns,
-  event registrations and local weather updates. Rejected requests are never written.
+  event registrations, package purchases and local weather updates. Rejected requests are never written.
 - **Restoring:** on startup the journal is replayed through the same Java workflows (`FrontDesk`,
   `BookingSystem`, `RentalPackages`, `EquipmentInventory`, the event kits and the weather adapter).
   Booking numbers, remaining places, checked-out boards, weather cancellations and notices therefore
@@ -117,8 +120,8 @@ platform's health check. Keep the password in the platform's environment setting
   because it is rewritten on every change and replayed on startup. After that, changes are refused
   with a 503 while pages keep working, until the data is reset.
 - **Reset:** start once with `--reset-data`, or stop the server and delete `data/runtime/state.json`.
-  The catalogue copy inside `state.json` is what a running school uses, so edits to the seed catalogue
-  only take effect after a reset.
+  On startup, new board models and their stock are appended to the saved catalogue. Other seed changes
+  take effect after a reset.
 
 ### API
 
@@ -133,24 +136,26 @@ platform's health check. Keep the password in the platform's environment setting
 | `POST /api/rentals/{id}/return` | Return a rented board: `{conditionOk}` (default true) | `BoardRental.returnBoard` |
 | `GET /api/packages` | Packages with composition, price and hours | `CourseBundle` (Composite) |
 | `GET /api/packages/{id}/quote?privateSessions&videoAnalysis` | Price a package with extras | `PrivateCoaching`, `VideoAnalysis` (Decorator) |
+| `POST /api/packages/{id}/purchase` | Save a demo purchase with `{name, privateSessions, videoAnalysis}` | `SurfSchoolService` uses the same package calculation as the quote |
 | `GET /api/events` | Events and registration counts | `CompetitionEvent.Builder` validates competitions |
 | `GET /api/events/{id}/results` | Competition standings (404 for community events) | `CompetitionKitFactory.standings` |
 | `POST /api/events/{id}/register` | Register a participant: `{name}` | the event kit's `RegistrationForm` |
 | `GET /api/conditions` | Local surf conditions per beach | `MarineForecastConditions` (Adapter) via `CachedConditions` (Proxy) |
 | `POST /api/conditions` | Publish a local reading `{beachId, waveFeet, windKnots}` and review bookings | `EventBus` → `FrontDesk.reviewWeather` |
-| `GET /api/bookings` | Saved lesson bookings, rentals, registrations and sent notices (names only: email addresses and phone numbers are never returned) | |
+| `GET /api/bookings` | Saved lessons, rentals, registrations, package purchases and notices. Contact details are omitted. | |
 | `GET /health` | Health check for the hosting platform, no password needed | |
 
 Errors are JSON `{"error": "..."}` with 400 (invalid input), 404 (unknown ID), 409 (full slot, no free
-board, unsafe conditions, already cancelled or returned), 415 (POST without a JSON body), 503 (a change
+board, already cancelled or returned), 415 (POST without a JSON body), 503 (a change
 could not be saved and the server is restarting, or the journal limit is reached) or 500. Without the
 demo password, when one is set, the server answers 401.
 
 ### Supported workflows
 
 Browse lessons by level and book a time (a matching board, wetsuit and leash are reserved and a
-confirmation notice is recorded). Cancel a booking. Rent a board for an hour, a day or a week, with
-insurance, a matching wetsuit and leash, and off-peak pricing, and return it. Price a package with
+confirmation notice is recorded). Current surf conditions can trigger a warning during online booking.
+A later weather review can still cancel an affected session. Cancel a booking. Rent a board for an hour, a day or a week, with
+insurance, a matching wetsuit and leash, and off-peak pricing, and return it. Price and buy a demo package with
 private coaching and video analysis. Register for an event and view competition results. Publish a
 local weather reading: Java cancels lessons that are no longer safe and records weather notices. All
 of it is visible on My Bookings and survives a restart.
@@ -160,9 +165,9 @@ of it is visible on My Bookings and survives a restart.
 - Weather is the local simulated marine provider, not live data. Email, SMS and app notifications are
   simulated: they are recorded as notices instead of being sent.
 - No customer accounts: anyone who can open the site sees every saved reservation (names only) and
-  can cancel or return any of them. The forms ask visitors to enter fictional data only.
-- Not supported by the Java domain, so not offered online: booking or paying for packages, payments,
-  withdrawing an event registration, entering competition scores, completing a lesson, and repairing
-  a board returned as damaged.
+  can cancel or return any of them. Use fictional names and contact details in the demo.
+- Package purchases produce a saved ticket. Payment processing and choosing dates for package sessions
+  are outside the demo. Withdrawing an event registration, entering scores, completing a lesson and
+  returning a repaired board to service are also outside the web workflow.
 - One server per data folder, so the hosted service runs as a single replica (see [DEPLOYMENT.md](../docs/DEPLOYMENT.md)).
   If the server cannot be reached, the pages say so instead of showing sample data.

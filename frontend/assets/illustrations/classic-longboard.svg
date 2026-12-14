@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 315">
+  <defs><clipPath id="board"><path d="M60 5c28 0 43 62 43 146 0 90-13 142-33 155H50C30 293 17 241 17 151 17 67 32 5 60 5Z"/></clipPath>
+  <pattern id="deck-grain" width="10" height="13" patternUnits="userSpaceOnUse">
+    <path d="M0 8 2 5m3 8 3-4m0-6 1-2" stroke="#173B4D" stroke-width=".65" stroke-linecap="round"/>
+  </pattern>
+  </defs>
+  <path d="M60 5c28 0 43 62 43 146 0 90-13 142-33 155H50C30 293 17 241 17 151 17 67 32 5 60 5Z" fill="#FBF4E2"/>
+  <g clip-path="url(#board)">
+    <path d="M57 0H63V320H57Z" fill="#B98A52"/>
+    <path d="M18 0C14 100 14 220 22 320M102 0C106 100 106 220 98 320" stroke="#377F9F" stroke-width="7" fill="none"/>
+    <path d="M30 62h60" stroke="#377F9F" stroke-width="3"/>
+    <path d="M36 70h48" stroke="#E88B50" stroke-width="2"/>
+    <path d="M44 252c5-9 11-9 16 0s11 9 16 0" fill="none" stroke="#377F9F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M60 5c28 0 43 62 43 146 0 90-13 142-33 155H50C30 293 17 241 17 151 17 67 32 5 60 5Z" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".35" transform="translate(-3 0)"/>
+    <rect width="120" height="315" fill="url(#deck-grain)" opacity=".23"/>
+  </g>
+  <path d="M60 5c28 0 43 62 43 146 0 90-13 142-33 155H50C30 293 17 241 17 151 17 67 32 5 60 5Z" fill="none" stroke="#193E52" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

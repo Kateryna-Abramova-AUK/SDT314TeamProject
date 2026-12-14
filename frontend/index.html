@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home | Tidebreaker Surf Collective</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="preload" href="assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cabin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/parisienne.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -29,49 +32,76 @@
     </nav>
   </header>
   <main class="shell" id="main">
-    <header class="page-heading">
-      <div><p class="eyebrow">The Coastal Journal</p><h1>Life by the ocean.</h1></div>
-      <p class="heading-note">A field guide to<br> the surf collective</p>
-    </header>
-    <div class="home-spread">
-      <figure class="map-plate">
-        <div class="map-art">
-          <img src="assets/illustrations/coastal-map.svg" alt="Illustrated route linking North Beach, The Board Room and Surf Camp." width="740" height="395">
-          <img class="map-compass" src="assets/icons/compass-rose.svg" alt="" width="90" height="102">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <h1 id="home-title">See you at <em>North Beach.</em></h1>
+        <aside class="up-next" aria-label="Upcoming beach events" data-up-next>
+          <p class="state-message" role="status">Loading events…</p>
+        </aside>
+        <div class="hero-actions">
+          <a class="button" href="lessons.html">Book a lesson</a>
+          <a class="button secondary" href="rental.html">Rent a board</a>
         </div>
-        <figcaption><span>North Beach &amp; surrounds</span><span>Illustrated coastal chart</span></figcaption>
+      </div>
+      <figure class="hero-art">
+        <img src="assets/illustrations/breaker-engraving.svg" alt="An ink engraving of a surfer riding beneath the curl of an Atlantic wave." width="840" height="560">
+        <figcaption class="hand">North Beach, early July</figcaption>
       </figure>
-      <nav class="services" aria-label="Explore services">
-        <ol class="ruled-list">
-          <li><a class="service-link" href="lessons.html"><span class="item-index">01</span><span><strong>Surf Lessons</strong><small>Find a session for your skill level.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a class="service-link" href="rental.html"><span class="item-index">02</span><span><strong>Equipment Rental</strong><small>Choose a board for your next session.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a class="service-link" href="packages.html"><span class="item-index">03</span><span><strong>Surf Packages</strong><small>Explore camp and weekend courses.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a class="service-link" href="events.html"><span class="item-index">04</span><span><strong>Events</strong><small>Find competitions and community days.</small></span><span class="arrow" aria-hidden="true">↗</span></a></li>
-        </ol>
-      </nav>
-    </div>
-    <section class="coast-strip" aria-label="Surf conditions and upcoming event">
-      <div>
-        <div data-conditions><p class="state-message" role="status">Loading surf report…</p></div>
-        <details class="weather-control">
-          <summary>Update local conditions</summary>
-          <form id="weather-form">
-            <p class="conditions-note">Publishes a new reading from the simulated marine provider (feet and knots). Java converts it, then reviews booked lessons and cancels any that are no longer safe.</p>
-            <div class="weather-fields">
-              <label class="form-field"><span>Beach</span><select name="beachId" required></select></label>
-              <label class="form-field"><span>Waves (ft)</span><input type="number" name="waveFeet" min="0" max="30" step="0.1" value="3" required></label>
-              <label class="form-field"><span>Wind (kt)</span><input type="number" name="windKnots" min="0" max="80" step="1" value="9" required></label>
-            </div>
-            <button class="button inverse" type="submit">Publish reading</button>
-            <div data-feedback></div>
-          </form>
-        </details>
-      </div>
-      <div class="up-next" data-up-next>
-        <p class="state-message" role="status">Loading events…</p>
-      </div>
+      <aside class="coast-strip surface-paper" aria-label="Surf conditions">
+        <div data-conditions><p class="state-message" role="status">Loading wave and wind readings…</p></div>
+        <button class="button secondary weather-trigger" type="button" data-weather-open aria-haspopup="dialog" aria-controls="weather-dialog">Change the surf reading</button>
+      </aside>
     </section>
+    <nav class="services" aria-label="Explore services">
+      <ol class="ruled-list">
+        <li>
+          <a class="service-link" href="lessons.html">
+            <img src="assets/illustrations/lesson-shore.svg" alt="" width="390" height="285">
+            <span><strong>Surf Lessons</strong><small>First pop-ups, kids’ lessons and advanced coaching.</small></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="service-link" href="rental.html">
+            <img src="assets/illustrations/board-room.svg" alt="" width="300" height="200">
+            <span><strong>Board Rentals</strong><small>From soft-tops to twin-fin fish, with wetsuits and leashes available.</small></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="service-link" href="packages.html">
+            <img src="assets/illustrations/camp.svg" alt="" width="236" height="182">
+            <span><strong>Surf Packages</strong><small>Beginner Camp and Surf &amp; Yoga Weekend.</small></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="service-link" href="events.html">
+            <img src="assets/illustrations/poster-break.svg" alt="" width="400" height="277">
+            <span><strong>Beach Events</strong><small>Summer Open heats, community surf and beach clean-ups.</small></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ol>
+    </nav>
   </main>
-  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p></footer>
+  <dialog class="preview-dialog weather-dialog" id="weather-dialog" aria-labelledby="weather-title">
+    <p class="eyebrow">Local surf report</p>
+    <h2 id="weather-title">Change the surf reading</h2>
+    <p class="form-hint">A new reading triggers a safety check at that beach. If a lesson is cancelled, its notice appears in My Bookings.</p>
+    <form class="booking-form" id="weather-form">
+      <div class="weather-fields">
+        <label class="form-field"><span>Beach</span><select name="beachId" required autofocus></select></label>
+        <label class="form-field"><span>Wave height (ft)</span><input type="number" name="waveFeet" min="0" max="30" step="0.1" value="3" required></label>
+        <label class="form-field"><span>Wind speed (kt)</span><input type="number" name="windKnots" min="0" max="80" step="1" value="9" required></label>
+      </div>
+      <div class="weather-actions">
+        <button class="button" type="submit">Save surf reading</button>
+        <button class="button utility" type="button" data-weather-close>Close</button>
+      </div>
+      <div data-feedback></div>
+    </form>
+  </dialog>
 </body>
 </html>

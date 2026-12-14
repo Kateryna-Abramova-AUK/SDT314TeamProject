@@ -8,8 +8,9 @@ competitions and a customer service team.
 | Path | Contents |
 | --- | --- |
 | `tidebreaker-app/` | The application: one Java project where all patterns are used together. See its [README](tidebreaker-app/README.md). |
-| `src/` | Earlier standalone creational pattern examples, one package per pattern (Singleton, Factory Method, Abstract Factory, Builder, Prototype). Kept for reference; they are not built or run. The maintained versions are in `tidebreaker-app/`. |
+| `src/` | Two historical, standalone teaching examples, kept to show how the design evolved as patterns were combined. They are not part of the production build; `tidebreaker-app/` is the canonical application. `abstractfactory/gear/` built the surfboard as part of each gear family; the app's `GearFactory` now makes only the wetsuit and leash, and boards come from `EquipmentInventory`. `builder/rental/` priced orders inside the builder and used a fixed beginner package; the app now delegates pricing to a `RentalPricingStrategy` and builds packages from a `GearKit` and an inventory board. |
 | `frontend/` | Website (HTML, CSS, vanilla JavaScript), served by the Java server. The whole application is hosted on Railway: see [DEPLOYMENT.md](docs/DEPLOYMENT.md). |
+| `design-preview/` | A one-page [design gallery](design-preview/index.html) of the visual directions explored before the final design. Documentation only; not deployed. |
 | `data/runtime/` | Saved local state of the web application (not committed). |
 | `railpack.json` | Build and start settings for Railway's Railpack builder: see [DEPLOYMENT.md](docs/DEPLOYMENT.md). |
 | [Prototype write-up](docs/section-5-prototype.md) | Lesson plans and message templates. |
@@ -41,10 +42,10 @@ The options are:
 | `--port N` | Port to listen on | 8080 |
 | `--data DIR` | Folder for saved data | `data/runtime` |
 | `--frontend DIR` | Folder with the website | `frontend` or `../frontend` |
-| `--reset-data` | Return to the seed catalogue, discarding saved bookings, rentals and registrations | |
+| `--reset-data` | Return to the seed catalogue, discarding saved bookings, rentals, registrations and package purchases | |
 
-Locally the server listens on localhost only. No password is needed unless `TIDEBREAKER_DEMO_PASSWORD` is set. Bookings, rentals and
-registrations are saved in `data/runtime/` and restored on the next start. How data is saved, and the API,
+Locally the server listens on localhost only. No password is needed unless `TIDEBREAKER_DEMO_PASSWORD` is set. Bookings, rentals,
+registrations and package purchases are saved in `data/runtime/` and restored on the next start. How data is saved, and the API,
 are described in the [app README](tidebreaker-app/README.md#local-web-application).
 
 **Console demonstration** (one scripted day at the school):

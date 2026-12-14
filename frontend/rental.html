@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rental | Tidebreaker Surf Collective</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="preload" href="assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cabin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/parisienne.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -30,16 +33,16 @@
   </header>
   <main class="shell" id="main">
     <header class="page-heading">
-      <div><p class="eyebrow">02 / The Board Room</p><h1>Find your board.</h1></div>
-      <p class="heading-note">Rental fleet</p>
+      <h1>Find your board.</h1>
+      <p class="page-lede">Soft-tops, longboards and fish from The Board Room, by the hour, day or week.</p>
     </header>
     <form class="rental-spread" id="rental-form">
       <fieldset class="showroom" data-boards>
         <legend class="sr-only">Choose a surfboard</legend>
-        <p class="state-message" role="status">Loading boards…</p>
+        <p class="state-message" role="status">Checking which boards are free…</p>
       </fieldset>
-      <section class="rental-panel" aria-label="Your rental">
-        <p class="eyebrow">Your rental</p>
+      <section class="rental-panel surface-sea" aria-label="Your rental">
+        <p class="eyebrow">Board hire</p>
         <div aria-live="polite"><h2 data-rental-name>Choose a board</h2><p data-rental-spec></p></div>
         <div class="rental-fields">
           <label for="rental-name">Your name</label>
@@ -50,20 +53,19 @@
           <select id="rental-pricing" name="pricing"><option value="standard">Standard</option></select>
           <label class="check-field" data-insurance-option><input type="checkbox" name="insurance"> Add insurance</label>
           <label class="check-field"><input type="checkbox" name="wetsuitAndLeash"> Add matching wetsuit and leash</label>
-          <p class="form-hint">Demonstration site: please enter fictional names only.</p>
         </div>
         <p class="rental-total"><strong>Total</strong><span data-rental-total>Choose a board</span></p>
-        <button class="button inverse" type="submit">Reserve equipment</button>
+        <button class="button inverse" type="submit" disabled>Reserve board</button>
         <div data-feedback aria-live="polite"></div>
       </section>
     </form>
   </main>
-  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p></footer>
   <dialog class="preview-dialog" aria-labelledby="preview-title">
-    <p class="eyebrow" data-preview-label>Demonstration</p>
+    <p class="eyebrow" data-preview-label>Details</p>
     <h2 id="preview-title"></h2>
     <div class="preview-body" data-preview-body></div>
-    <form method="dialog"><button class="button" autofocus>Close</button></form>
+    <form method="dialog"><button class="button utility" autofocus>Close</button></form>
   </dialog>
 </body>
 </html>

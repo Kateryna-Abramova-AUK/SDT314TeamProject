@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidebreaker design evolution</title>
+  <!-- Design history only. Not part of the website: it lives outside frontend/ and is never deployed. -->
+  <style>
+    :root { color-scheme: light; --ink: #183a4c; --muted: #4d6673; --line: #d9dcd6; --paper: #f6f5f1; --accent: #a4472e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1080px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.15; margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
+    h2 { font-size: 1.6rem; }
+    .intro { max-width: 62ch; color: var(--muted); margin: .8rem 0 0; }
+    .step { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+    article { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; align-items: start; padding: 2.5rem 0; border-top: 1px solid var(--line); }
+    header { padding-bottom: 2rem; }
+    figure { margin: 0; max-height: 640px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    img { display: block; width: 100%; height: auto; }
+    p { margin: .7rem 0 0; }
+    .kept { padding-left: .9rem; border-left: 3px solid var(--accent); }
+    .kept strong { display: block; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+    footer { padding-top: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) { article { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tidebreaker design evolution</h1>
+      <p class="intro">The home page in each visual direction explored during the redesign, in the order they were made, ending with the design that shipped. Each concept was a full static mockup; only a home page capture is kept here.</p>
+    </header>
+
+    <article>
+      <figure><img src="summer-journal.webp" alt="Summer Journal home page: a flat poster illustration of a breaking wave at sunset beside pastel service cards." width="1200" height="1041" loading="lazy"></figure>
+      <div>
+        <p class="step">Concept 1</p>
+        <h2>Surfer’s Summer Journal</h2>
+        <p>Flat poster colour on salt-white paper: a stylised breaking wave with a foam lip, sun rays and a green headland, drawn with a confident navy line. Pastel cards number the four services.</p>
+        <p class="kept"><strong>Carried forward</strong>The page structure used to the end: hero, four service cards and a local surf report panel. Also the type pairing (Fraunces, Cabin, Parisienne for short notes) and the framed “Book a lesson” and “Rent a board” buttons.</p>
+      </div>
+    </article>
+
+    <article>
+      <figure><img src="field-journal.webp" alt="Coastal Field Journal home page: ink and watercolour beach scene with handwritten labels and a watercolour coastal map." width="1200" height="1275" loading="lazy"></figure>
+      <div>
+        <p class="step">Concept 2</p>
+        <h2>Coastal Field Journal</h2>
+        <p>An explorer’s notebook: ink lines over loose watercolour washes, ragged painted edges, handwritten margin notes and a surf reading laid out as a ruled logbook page.</p>
+        <p class="kept"><strong>Carried forward</strong>The rule that handwriting is only for short labels and notes, never headings or body text, and the idea of hand-made illustration as the main source of character rather than interface decoration.</p>
+      </div>
+    </article>
+
+    <article>
+      <figure><img src="summer-club.webp" alt="Coastal Summer Club home page: saturated gouache illustration, bold coloured service cards with navy outlines." width="1200" height="1333" loading="lazy"></figure>
+      <div>
+        <p class="step">Concept 3</p>
+        <h2>Coastal Summer Club</h2>
+        <p>A deliberate blend: 60% Summer Journal brightness, 30% Field Journal detail, 10% tickets and stamps. Saturated gouache-and-ink art, condensed poster titles and colour-block cards with navy outlines and offset shadows.</p>
+        <p class="kept"><strong>Outcome</strong>Mostly a direction set aside: its saturated palette, poster titles and offset shadows were not kept, and the next concept moved to a muted cream paper instead.</p>
+      </div>
+    </article>
+
+    <article>
+      <figure><img src="coastal-editorial.webp" alt="Coastal Editorial home page: a woodblock-style wave print, cream paper, painted vignettes for lessons, rental, events and packages." width="1200" height="1725" loading="lazy"></figure>
+      <div>
+        <p class="step">Concept 4</p>
+        <h2>Coastal Editorial</h2>
+        <p>Every page in one print style: cream paper, woodblock-style waves, muted painted vignettes and editorial type with italic headings, closer to a magazine than a poster.</p>
+        <p class="kept"><strong>Carried forward</strong>The painted vignettes for lessons, the board room, the camp and beach events, which now illustrate the home page cards, and the italic Fraunces card headings.</p>
+      </div>
+    </article>
+
+    <article>
+      <figure><img src="final-design.webp" alt="Final Tidebreaker home page: an ink engraving of a surfer under a breaking wave, upcoming beach events, a surf report card and four illustrated service cards." width="1200" height="875" loading="lazy"></figure>
+      <div>
+        <p class="step">Shipped</p>
+        <h2>Final design: ocean engraving</h2>
+        <p>The breaking wave returns as a detailed ink engraving on a plain off-white page. Coastal Editorial’s vignettes sit in simple numbered cards, and live data from the server fills the upcoming events list and the surf report.</p>
+        <p class="kept"><strong>What it combines</strong>Summer Journal’s structure and buttons, Field Journal’s restraint with handwriting, and Coastal Editorial’s illustrations, with less decoration than any single concept.</p>
+      </div>
+    </article>
+
+    <footer>Captured at 1440 px wide, cropped and resized to 1200 px. The original concept files are not kept in the repository.</footer>
+  </main>
+</body>
+</html>

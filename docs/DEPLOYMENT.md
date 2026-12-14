@@ -77,10 +77,9 @@ that port.
 - **Deploying:** merge or push to `main`. CI runs the tests, and Railway builds the app (running the tests
   again) and replaces the running deployment. Expect a short pause in service during a redeploy, because the
   volume is attached to one deployment at a time.
-- **Data on redeploy:** saved data is kept. Changes to `seed/catalog.json` do **not** reach an existing
-  deployment, because the saved state keeps its own copy of the catalogue. They take effect only after a
-  reset.
-- **Reset to the seed catalogue:** this discards every booking, rental and registration. Set Railway's
+- **Data on redeploy:** saved data is kept. New board models and their stock are appended to the saved
+  catalogue at startup. Other changes to `seed/catalog.json` take effect after a reset.
+- **Reset to the seed catalogue:** this discards every booking, rental, registration and package purchase. Set Railway's
   **Custom Start Command** once to the start command above with `--reset-data` added, deploy, then clear
   the field again. **Never leave `--reset-data` in place, and never add it to `railpack.json`:** it would
   erase the data on every deploy.
@@ -111,13 +110,13 @@ To try the password prompt locally, set the variable before starting the server,
   the address may reach people outside the course team.
 - The password is shared by everyone in the demo. There are no customer accounts: anyone who can open the site
   sees every saved reservation (names only, never email addresses or phone numbers) and can cancel or
-  return any of them. The forms ask visitors to enter fictional data only.
+  return any of them. Use fictional names and contact details in the demo.
 - Keep the password only in Railway's variables. Never commit it.
 - Runtime data is never served as a web page: the server only serves files from `frontend/`.
 
 ## Limitations of the demonstration
 
 The hosted site is an academic demonstration. Weather is simulated, and notices are recorded on My Bookings
-instead of being sent. There is no payment. Packages can be priced but not booked. A board returned as
+instead of being sent. Package purchases save a local ticket without processing payment. A board returned as
 damaged stays out of service. The server handles one request at a time. The full list is in the
 [app README](../tidebreaker-app/README.md#limitations).

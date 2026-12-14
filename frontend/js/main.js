@@ -1,8 +1,5 @@
 // Shared page helpers: building elements, the details dialog, status messages and formatting.
 
-// Shown next to every form that asks for personal details: saved reservations are visible to all visitors.
-const DEMO_DATA_NOTE = "Demonstration site: please enter fictional names and contact details only.";
-
 function el(tag, props = {}, ...children) {
   const element = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -55,22 +52,29 @@ let dialogTrigger;
 
 /** Opens the page's dialog. The body is filled by the caller and can be replaced while it is open. */
 function openDialog({ label, title, body }, trigger) {
-  dialogTrigger = trigger ?? dialogTrigger;
+  if (trigger || !dialog.open) dialogTrigger = trigger;
   dialog.querySelector("[data-preview-label]").textContent = label;
   dialog.querySelector("#preview-title").textContent = title;
   const container = dialog.querySelector("[data-preview-body]");
-  container.replaceChildren(...[].concat(body));
+  container.replaceChildren(...[].concat(body).filter(item => item != null));
   if (!dialog.open) dialog.showModal();
-  return container;
 }
 
-dialog?.addEventListener("close", () => dialogTrigger?.focus());
+dialog?.addEventListener("close", () => {
+  if (dialogTrigger?.isConnected) {
+    dialogTrigger.focus();
+    return;
+  }
+  const label = dialogTrigger?.getAttribute("aria-label");
+  const replacement = label && document.querySelector(`button[aria-label="${CSS.escape(label)}"]`);
+  (replacement || document.querySelector("[data-booking-filter][aria-pressed='true']"))?.focus();
+});
 
 /** Runs an action for a submitted form, disabling its button and showing errors from Java in place. */
-async function submitWith(form, feedback, action) {
+async function submitWith(form, feedback, pendingText, action) {
   const button = form.querySelector("[type='submit']");
   button.disabled = true;
-  feedback.replaceChildren(stateMessage("Sending…"));
+  feedback.replaceChildren(stateMessage(pendingText));
   try {
     await action();
   } catch (error) {

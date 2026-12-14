@@ -12,22 +12,26 @@ The frontend uses HTML, CSS, vanilla JavaScript and local SVGs. It has no instal
 
 | Page | Layout | What it does |
 | --- | --- | --- |
-| [Home](index.html) | Coastal journal with an illustrated chart, service index and condition strip | Local surf report per beach, next event, and a control to publish a local weather reading (Java then reviews and cancels unsafe lessons) |
-| [Lessons](lessons.html) | Illustrated school guide beside a ruled lesson list | Lesson catalogue and schedule with remaining places, level filters, and lesson booking |
+| [Home](index.html) | Engraved wave, beach calendar, surf report and illustrated service index | Upcoming events, surf conditions by beach and a control to publish a demo reading that triggers a weather review |
+| [Lessons](lessons.html) | Illustrated school guide beside a ruled lesson list | Lesson catalogue, available places, level filters and online booking with weather warnings |
 | [Rental](rental.html) | Vertical surfboard showroom with a dark rental panel | Board availability, rental period, off-peak pricing, insurance and gear, a Java-calculated total, and reservation |
-| [Events](events.html) | Summer Open poster, event notices and results panel | Event details, registration and competition standings |
-| [Packages](packages.html) | Illustrated spreads for Beginner Camp and Surf & Yoga Weekend | Package composition and price, priced again with private coaching and video analysis |
-| [My Bookings](bookings.html) | Perforated paper tickets with status stamps and ocean notices | Active and past lessons, rentals and registrations, cancellation, board returns, and the notices sent |
+| [Events](events.html) | Summer Open poster, beach calendar and results podium | Event details, registration and full competition standings |
+| [Packages](packages.html) | Illustrated spreads for Beginner Camp and Surf & Yoga Weekend | Add private coaching or video analysis, see the calculated price and save a demo purchase |
+| [My Bookings](bookings.html) | Perforated paper tickets with status stamps and ocean notices | Lessons, rentals, event registrations, package purchases, lesson cancellation, board returns and notices |
 
 ## Visual assets
 
-- `assets/icons/` contains the wave emblem, reusable compass rose and reservation stamp frame.
-- `assets/illustrations/` contains the coastal map, engraved waves, three board models, competition poster waves and two experience illustrations.
+- `assets/icons/` contains the wave emblem, club seal and reservation illustrations.
+- `assets/fonts/` contains Fraunces (headings), Cabin (text) and Parisienne (handwritten notes), self-hosted under the SIL Open Font License.
+- `assets/illustrations/` contains the engravings, six board models, service illustrations and competition art.
 - `assets/textures/paper.svg` adds a subtle paper grain.
+
+Earlier visual directions are recorded in the [design gallery](../design-preview/index.html). It is documentation only:
+it does not use these assets and is not deployed.
 
 ## Data and limitations
 
 Lessons, schedules, boards, prices, packages, events, results, conditions and reservations come from Java; the pages
 never calculate a price or decide availability. Surf conditions are local demonstration readings, and notifications are
 recorded on My Bookings instead of being sent. The hosted site can be protected by a shared demo password, but
-there are no customer accounts and no payment, and packages are priced but not booked online.
+there are no customer accounts or payments. Demo purchases save a package ticket without assigning lesson dates.

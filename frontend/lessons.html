@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lessons | Tidebreaker Surf Collective</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="preload" href="assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cabin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/parisienne.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -30,34 +33,34 @@
   </header>
   <main class="shell" id="main">
     <header class="page-heading">
-      <div><p class="eyebrow">01 / The School Guide</p><h1>Learn to surf.</h1></div>
-      <p class="heading-note">Lesson schedule</p>
+      <h1>From sand to surf.</h1>
+      <p class="page-lede">Small-group lessons at North Beach and South Point, with a board, wetsuit and leash set aside for you.</p>
     </header>
     <div class="school-spread">
-      <aside class="lesson-plate">
-        <div><p class="eyebrow">North Beach Surf School</p><h2>Your first wave.</h2><p>Start on the sand before taking your first ride in the whitewater.</p></div>
-        <img src="assets/illustrations/engraved-waves.svg" alt="" width="390" height="285">
-        <p class="plate-caption">Boards, wetsuits and leashes are included in lesson kits.</p>
+      <aside class="lesson-plate surface-mist">
+        <div><p class="eyebrow">North Beach Surf School</p><h2>Your first wave.</h2><p>Practise your pop-up on the sand, then take it into the whitewater.</p></div>
+        <img src="assets/illustrations/lesson-shore.svg" alt="" width="390" height="285">
+        <p class="plate-caption">Each lesson kit comes with a board, wetsuit and leash.</p>
       </aside>
       <section aria-label="Lessons">
-        <div class="filter-bar" role="group" aria-label="Filter lessons by skill level">
-          <button class="button secondary" type="button" data-lesson-filter="all" aria-pressed="true">All levels</button>
-          <button class="button secondary" type="button" data-lesson-filter="beginner" aria-pressed="false">Beginner</button>
-          <button class="button secondary" type="button" data-lesson-filter="advanced" aria-pressed="false">Advanced</button>
+        <div class="filter-bar tabs" role="group" aria-label="Filter lessons by skill level">
+          <button class="button secondary tab" type="button" data-lesson-filter="all" aria-pressed="true">All levels</button>
+          <button class="button secondary tab" type="button" data-lesson-filter="beginner" aria-pressed="false">Beginner</button>
+          <button class="button secondary tab" type="button" data-lesson-filter="advanced" aria-pressed="false">Advanced</button>
         </div>
         <p class="sr-only" role="status" data-lesson-count></p>
         <ol class="ruled-list lesson-list" data-lessons>
-          <li><p class="state-message" role="status">Loading lessons…</p></li>
+          <li><p class="state-message" role="status">Checking lesson times…</p></li>
         </ol>
       </section>
     </div>
   </main>
-  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p></footer>
   <dialog class="preview-dialog" aria-labelledby="preview-title">
-    <p class="eyebrow" data-preview-label>Demonstration</p>
+    <p class="eyebrow" data-preview-label>Details</p>
     <h2 id="preview-title"></h2>
     <div class="preview-body" data-preview-body></div>
-    <form method="dialog"><button class="button" autofocus>Close</button></form>
+    <form method="dialog"><button class="button utility" autofocus>Close</button></form>
   </dialog>
 </body>
 </html>

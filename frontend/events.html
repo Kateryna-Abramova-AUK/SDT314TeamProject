@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Events | Tidebreaker Surf Collective</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/wave-emblem.svg">
+  <link rel="preload" href="assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cabin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/parisienne.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -30,38 +33,38 @@
   </header>
   <main class="shell" id="main">
     <header class="page-heading">
-      <div><p class="eyebrow">03 / The Notice Board</p><h1>What’s on the coast.</h1></div>
-      <p class="heading-note">Event calendar</p>
+      <h1>What’s on the coast.</h1>
+      <p class="page-lede">Competition heats, community surf days and beach clean-ups along the coast.</p>
     </header>
     <div class="events-spread">
-      <section class="event-poster" aria-label="Featured competition">
+      <section class="event-poster surface-sea" aria-label="Featured competition">
         <div class="poster-frame">
           <p class="eyebrow">Tidebreaker presents</p>
           <h2 data-poster-title>Summer<br>Open</h2>
-          <img src="assets/illustrations/poster-break.svg" alt="" width="400" height="277">
+          <img class="poster-art" src="assets/illustrations/summer-open-print.svg" alt="" width="400" height="300">
+          <img class="poster-seal" src="assets/icons/club-seal.svg" alt="" width="72" height="72">
           <div class="poster-date"><p class="eyebrow" data-poster-date>North Beach · 17 July 2027</p><p>Surf competition</p></div>
         </div>
       </section>
-      <div class="event-notices">
-        <section aria-labelledby="upcoming-heading">
-          <h2 id="upcoming-heading">Upcoming events</h2>
-          <ul class="ruled-list" data-events>
-            <li><p class="state-message" role="status">Loading events…</p></li>
-          </ul>
-        </section>
-        <section class="results-panel" aria-labelledby="results-heading">
-          <div><h2 id="results-heading">Competition results</h2><p class="meta" data-results-note>Loading results…</p></div>
-          <button class="button" type="button" data-results hidden>View results</button>
-        </section>
-      </div>
+      <section class="event-notices" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">From the beach calendar</h2>
+        <ul class="ruled-list" data-events>
+          <li><p class="state-message" role="status">Loading events…</p></li>
+        </ul>
+      </section>
+      <section class="results-panel" aria-labelledby="results-heading">
+        <div><h2 id="results-heading">Heat standings</h2><p class="meta" data-results-note role="status">Loading results…</p></div>
+        <ol class="results-podium" aria-label="Podium finishers" data-podium hidden></ol>
+        <button class="button secondary" type="button" data-results hidden>See standings</button>
+      </section>
     </div>
   </main>
-  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p><p>Demonstration application</p></footer>
+  <footer class="site-footer shell"><p>Tidebreaker Surf Collective</p></footer>
   <dialog class="preview-dialog" aria-labelledby="preview-title">
-    <p class="eyebrow" data-preview-label>Demonstration</p>
+    <p class="eyebrow" data-preview-label>Details</p>
     <h2 id="preview-title"></h2>
     <div class="preview-body" data-preview-body></div>
-    <form method="dialog"><button class="button" autofocus>Close</button></form>
+    <form method="dialog"><button class="button utility" autofocus>Close</button></form>
   </dialog>
 </body>
 </html>

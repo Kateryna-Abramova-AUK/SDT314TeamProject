@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 315">
+  <defs><clipPath id="board"><path d="M60 19C86 25 101 83 100 150c0 83-9 135-30 148H50c-21-13-30-65-30-148C19 83 34 25 60 19Z"/></clipPath>
+  <pattern id="deck-grain" width="10" height="13" patternUnits="userSpaceOnUse">
+    <path d="M0 8 2 5m3 8 3-4m0-6 1-2" stroke="#173B4D" stroke-width=".65" stroke-linecap="round"/>
+  </pattern>
+  </defs>
+  <path d="M60 19C86 25 101 83 100 150c0 83-9 135-30 148H50c-21-13-30-65-30-148C19 83 34 25 60 19Z" fill="#F1DAD4"/>
+  <g clip-path="url(#board)">
+    <path d="M30 0V320M90 0V320" stroke="#467A68" stroke-width="7"/>
+    <path d="M30 0V320M90 0V320" stroke="#F8FAF7" stroke-width="1.5"/>
+    <g transform="translate(60 168)">
+      <ellipse rx="7" ry="15" fill="#E88B50" stroke="#193E52" stroke-width="1.2"/>
+      <ellipse rx="7" ry="15" transform="rotate(72)" fill="#E88B50" stroke="#193E52" stroke-width="1.2"/>
+      <ellipse rx="7" ry="15" transform="rotate(144)" fill="#E88B50" stroke="#193E52" stroke-width="1.2"/>
+      <ellipse rx="7" ry="15" transform="rotate(216)" fill="#E88B50" stroke="#193E52" stroke-width="1.2"/>
+      <ellipse rx="7" ry="15" transform="rotate(288)" fill="#E88B50" stroke="#193E52" stroke-width="1.2"/>
+      <circle r="6" fill="#F3D17C" stroke="#193E52" stroke-width="1.2"/>
+      <rect width="120" height="315" fill="url(#deck-grain)" opacity=".23"/>
+  </g>
+    <path d="M60 19C86 25 101 83 100 150c0 83-9 135-30 148H50c-21-13-30-65-30-148C19 83 34 25 60 19Z" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".35" transform="translate(-3 0)"/>
+    <rect width="120" height="315" fill="url(#deck-grain)" opacity=".23"/>
+  </g>
+  <path d="M60 19C86 25 101 83 100 150c0 83-9 135-30 148H50c-21-13-30-65-30-148C19 83 34 25 60 19Z" fill="none" stroke="#193E52" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>
