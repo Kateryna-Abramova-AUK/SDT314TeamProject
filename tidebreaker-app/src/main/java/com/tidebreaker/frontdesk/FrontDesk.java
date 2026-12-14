@@ -49,7 +49,17 @@ public final class FrontDesk {
 
     /** Books the slot, rents a matching kit, assigns a board and notifies the customer. */
     public BookingSummary bookLesson(Contact customer, SkillLevel level, String service, String slot) {
-        BookingSummary booking = summary(bookings.bookLesson(customer, level, service, slot, beach, conditions));
+        return notifyCustomer(bookings.bookLesson(customer, level, service, slot, beach, conditions));
+    }
+
+    /** Reserves a scheduled lesson before its surf conditions are reviewed. */
+    public BookingSummary reserveLesson(Contact customer, SkillLevel level, String service, String slot) {
+        return notifyCustomer(bookings.reserveLesson(customer, level, service, slot, beach));
+    }
+
+    private BookingSummary notifyCustomer(BookingSystem.Lesson lesson) {
+        BookingSummary booking = summary(lesson);
+        Contact customer = lesson.customer();
         try {
             new BookingNotice(booking.confirmation(), messages, customer.preferredChannel()).sendTo(customer);
         } catch (RuntimeException e) {

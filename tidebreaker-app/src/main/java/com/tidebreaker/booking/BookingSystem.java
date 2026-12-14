@@ -110,12 +110,23 @@ public final class BookingSystem {
 
     public synchronized Lesson bookLesson(Contact customer, SkillLevel level, String serviceType, String timeSlot,
                                          String beach, ConditionsService conditions) {
+        return bookLessonWithPolicy(customer, level, serviceType, timeSlot, beach, Objects.requireNonNull(conditions));
+    }
+
+    /** Reserves a future session whose conditions will be reviewed separately. */
+    public synchronized Lesson reserveLesson(Contact customer, SkillLevel level, String serviceType, String timeSlot,
+                                             String beach) {
+        return bookLessonWithPolicy(customer, level, serviceType, timeSlot, beach, null);
+    }
+
+    private Lesson bookLessonWithPolicy(Contact customer, SkillLevel level, String serviceType, String timeSlot,
+                                        String beach, ConditionsService requiredConditions) {
         requireText(customer.name(), "Customer");
         requireText(beach, "Beach");
         Objects.requireNonNull(customer.preferredChannel(), "Customer delivery channel is required");
         Objects.requireNonNull(level, "Skill level is required");
         Availability availability = availableSlot(serviceType, timeSlot, true);
-        if (!conditions.currentReport(beach).isSafeFor(level)) {
+        if (requiredConditions != null && !requiredConditions.currentReport(beach).isSafeFor(level)) {
             throw new BookingConflictException("Unsafe conditions for " + level + " at " + beach);
         }
         BoardRental rental = RentalPackages.rentLessonKit(inventory, customer.name(), level);

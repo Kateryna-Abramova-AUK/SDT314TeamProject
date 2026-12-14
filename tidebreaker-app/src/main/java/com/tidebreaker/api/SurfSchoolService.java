@@ -76,6 +76,7 @@ public final class SurfSchoolService implements AutoCloseable {
     private static final String CANCEL_BOOKING = "CANCEL_BOOKING";
     private static final String RENT_BOARD = "RENT_BOARD";
     private static final String RETURN_RENTAL = "RETURN_RENTAL";
+    private static final String PURCHASE_PACKAGE = "PURCHASE_PACKAGE";
     private static final String REGISTER_EVENT = "REGISTER_EVENT";
     private static final String UPDATE_CONDITIONS = "UPDATE_CONDITIONS";
 
@@ -95,6 +96,8 @@ public final class SurfSchoolService implements AutoCloseable {
                               List<String> outline) { }
     public record PackagesView(List<PackageView> packages, List<SeedCatalog.Extra> extras) { }
     public record PackageQuoteView(String name, double price, int hours, List<String> outline) { }
+    public record PackagePurchaseView(String id, String packageId, String packageName, String customer,
+                                      PackageQuoteView quote, String purchasedAt) { }
     public record EventView(String id, String name, SeedCatalog.EventKind kind, String beach, String date,
                             String description, String permit, Integer heats, List<String> judges,
                             List<String> sponsors, Integer volunteers, Double prizePool,
@@ -108,7 +111,7 @@ public final class SurfSchoolService implements AutoCloseable {
     public record LessonBookingView(String id, String lessonId, String lesson, SkillLevel level, String slotId,
                                     String dateTime, String beach, String instructor, String customer,
                                     String channel, String boardId, String board, double kitTotal,
-                                    String status, String statusNote, String bookedAt) { }
+                                    String status, String statusNote, String bookedAt, boolean conditionsOk) { }
     public record RentalView(String id, String modelId, String model, String boardId, PricingTier tier,
                              String period, boolean insurance, boolean wetsuitAndLeash, boolean offPeak,
                              String customer, double total, List<String> lines, String status,
@@ -116,7 +119,8 @@ public final class SurfSchoolService implements AutoCloseable {
     public record RegistrationView(String id, String eventId, String event, String date, String participant,
                                    String registeredAt) { }
     public record BookingsView(List<LessonBookingView> lessons, List<RentalView> rentals,
-                               List<RegistrationView> registrations, List<OutboxChannel.Notice> notices) { }
+                               List<RegistrationView> registrations, List<PackagePurchaseView> packagePurchases,
+                               List<OutboxChannel.Notice> notices) { }
 
     // ------------------------------------------------------------------ runtime records
 
@@ -193,6 +197,7 @@ public final class SurfSchoolService implements AutoCloseable {
     private final Map<String, RentalRecord> rentals = new LinkedHashMap<>();
     private final Map<String, EventRecord> events = new LinkedHashMap<>();
     private final List<RegistrationView> registrations = new ArrayList<>();
+    private final List<PackagePurchaseView> packagePurchases = new ArrayList<>();
     private int nextRental = 1;
     private int nextRegistration = 1;
     private String pendingCancelNote;
@@ -211,17 +216,18 @@ public final class SurfSchoolService implements AutoCloseable {
         LocalStore store = new LocalStore(dataDirectory);
         try {
             State saved = reset ? null : store.read();
-            SeedCatalog seed = saved == null ? SeedCatalog.load() : saved.seed();
+            SeedCatalog current = SeedCatalog.load();
+            SeedCatalog seed;
             SurfSchoolService school;
             try {
+                seed = saved == null ? current : saved.seed().withNewFleetModels(current);
                 school = new SurfSchoolService(seed, store);
             } catch (RuntimeException e) {
                 throw new IOException("The catalogue could not be loaded: " + e.getMessage(), e);
             }
-            if (saved == null) {
-                store.save(new State(seed, List.of()));
-            } else {
-                school.replay(saved.operations());
+            if (saved != null) school.replay(saved.operations());
+            if (saved == null || seed != saved.seed()) {
+                store.save(new State(seed, school.journal));
             }
             return school;
         } catch (IOException | RuntimeException e) {
@@ -337,9 +343,14 @@ public final class SurfSchoolService implements AutoCloseable {
     /** Prices a package with optional extras using the course composite and its decorators. */
     public synchronized PackageQuoteView packageQuote(String packageId, JsonObject input) {
         SeedCatalog.Package item = findOr404(seed.packages(), SeedCatalog.Package::id, packageId, "package");
+        return packageQuote(item, input);
+    }
+
+    private PackageQuoteView packageQuote(SeedCatalog.Package item, JsonObject input) {
         CourseItem course = seed.course(item.id());
-        int sessions = (int) number(input, "privateSessions", "Private coaching sessions", 0, 5, 0.0);
-        if (sessions != number(input, "privateSessions", "Private coaching sessions", 0, 5, 0.0)) {
+        double requestedSessions = number(input, "privateSessions", "Private coaching sessions", 0, 5, 0.0);
+        int sessions = (int) requestedSessions;
+        if (sessions != requestedSessions) {
             throw ApiException.badRequest("Private coaching sessions must be a whole number");
         }
         if (sessions > 0) course = new PrivateCoaching(course, sessions);
@@ -382,7 +393,8 @@ public final class SurfSchoolService implements AutoCloseable {
         List<OutboxChannel.Notice> notices = new ArrayList<>(outbox);
         java.util.Collections.reverse(notices);
         return new BookingsView(lessonBookings.values().stream().map(this::view).toList(),
-                rentals.values().stream().map(this::view).toList(), List.copyOf(registrations), notices);
+                rentals.values().stream().map(this::view).toList(), List.copyOf(registrations),
+                List.copyOf(packagePurchases), notices);
     }
 
     // ------------------------------------------------------------------ state-changing operations
@@ -413,6 +425,23 @@ public final class SurfSchoolService implements AutoCloseable {
         return perform(REGISTER_EVENT, input, this::doRegister);
     }
 
+    public PackagePurchaseView purchasePackage(String packageId, JsonObject body) {
+        JsonObject input = body.deepCopy();
+        input.addProperty("packageId", packageId);
+        return perform(PURCHASE_PACKAGE, input, this::doPurchasePackage);
+    }
+
+    private Done<PackagePurchaseView> doPurchasePackage(JsonObject input, String at) {
+        String packageId = text(input, "packageId", "Package", 40);
+        SeedCatalog.Package item = findOr404(seed.packages(), SeedCatalog.Package::id, packageId, "package");
+        String customer = text(input, "name", "Your name", 60);
+        PackageQuoteView quote = packageQuote(item, input);
+        String id = "PK-" + (packagePurchases.size() + 1);
+        PackagePurchaseView purchase = new PackagePurchaseView(id, packageId, item.name(), customer, quote, at);
+        packagePurchases.add(purchase);
+        return new Done<>(id, purchase);
+    }
+
     public ConditionsUpdate updateConditions(JsonObject input) {
         return perform(UPDATE_CONDITIONS, input, this::doUpdateConditions);
     }
@@ -434,7 +463,7 @@ public final class SurfSchoolService implements AutoCloseable {
             throw ApiException.badRequest("Enter a valid phone number for an SMS confirmation");
         }
         FrontDesk desk = desks.get(beach(slot.beachId()).name());
-        BookingSummary summary = desk.bookLesson(new Contact(name, email, phone, delivery),
+        BookingSummary summary = desk.reserveLesson(new Contact(name, email, phone, delivery),
                 lesson.level(), lesson.name(), slot.dateTime());
         LessonRecord record = new LessonRecord(slot, lesson, channel, summary, at);
         lessonBookings.put(summary.confirmation().id(), record);
@@ -573,6 +602,7 @@ public final class SurfSchoolService implements AutoCloseable {
             case CANCEL_BOOKING -> doCancelBooking(input, at);
             case RENT_BOARD -> doRentBoard(input, at);
             case RETURN_RENTAL -> doReturnRental(input, at);
+            case PURCHASE_PACKAGE -> doPurchasePackage(input, at);
             case REGISTER_EVENT -> doRegister(input, at);
             case UPDATE_CONDITIONS -> doUpdateConditions(input, at);
             default -> throw new IllegalStateException("unknown operation " + kind);
@@ -643,11 +673,13 @@ public final class SurfSchoolService implements AutoCloseable {
 
     private LessonBookingView view(LessonRecord record) {
         BookingSummary summary = record.summary;
+        String beachName = beach(record.slot.beachId()).name();
         return new LessonBookingView(summary.confirmation().id(), record.lesson.id(), record.lesson.name(),
-                record.lesson.level(), record.slot.id(), record.slot.dateTime(), beach(record.slot.beachId()).name(),
+                record.lesson.level(), record.slot.id(), record.slot.dateTime(), beachName,
                 instructor(record.slot.instructorId()).name(), summary.customer().name(), record.channel,
                 summary.boardId(), summary.rentalOrder().board(), money(summary.rentalOrder().total()),
-                record.status, record.statusNote, record.bookedAt);
+                record.status, record.statusNote, record.bookedAt,
+                conditions.currentReport(beachName).isSafeFor(record.lesson.level()));
     }
 
     private RentalView view(RentalRecord record) {

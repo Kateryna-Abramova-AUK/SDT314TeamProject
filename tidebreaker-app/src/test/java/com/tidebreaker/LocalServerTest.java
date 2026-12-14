@@ -52,10 +52,55 @@ class LocalServerTest {
     void seedCatalogueIsConsistent() throws IOException {
         SeedCatalog seed = SeedCatalog.load();
         assertEquals(3, seed.lessons().size());
-        assertEquals(3, seed.models().size());
+        assertEquals(6, seed.models().size());
         assertTrue(seed.boards().size() > seed.models().size(), "several boards share each model");
         assertEquals(List.of("Beach safety and pop-up", "Whitewater riding", "First green waves", "Sunrise yoga",
                 "Sunset yoga"), seed.activitiesFor(SeedCatalog.find(seed.packages(), SeedCatalog.Package::id, "yoga")));
+    }
+
+    @Test
+    void packagePurchaseUsesTheQuoteAndSurvivesRestart() throws Exception {
+        start();
+        String purchasePath = "packages/yoga/purchase";
+        assertEquals(400, post(purchasePath, "{\"name\":\"Maya\",\"privateSessions\":1.5}").statusCode());
+        assertEquals(400, post(purchasePath, "{\"name\":\" \"}").statusCode());
+        assertEquals(404, post("packages/unknown/purchase", "{\"name\":\"Maya\"}").statusCode());
+        JsonObject quote = object(get("packages/yoga/quote?privateSessions=2&videoAnalysis=true"));
+        HttpResponse<String> response = post(purchasePath,
+                "{\"name\":\"Maya\",\"privateSessions\":2,\"videoAnalysis\":true,\"price\":1}");
+        assertEquals(201, response.statusCode());
+        JsonObject purchase = object(response);
+        assertEquals("PK-1", purchase.get("id").getAsString());
+        assertEquals(quote, purchase.getAsJsonObject("quote"));
+        restart();
+        assertEquals(purchase, object(get("bookings")).getAsJsonArray("packagePurchases").get(0));
+        assertEquals("PK-2", object(post("packages/camp/purchase", "{\"name\":\"Anna\"}")).get("id").getAsString());
+    }
+
+    @Test
+    void newSeedBoardsAreAddedWithoutLosingOldReservations() throws Exception {
+        start();
+        JsonObject booking = object(post("bookings", "{\"slotId\":\"slot-001\",\"name\":\"Anna\",\"channel\":\"APP\"}"));
+        stop(servers.remove(0));
+
+        Path stateFile = data.resolve("state.json");
+        JsonObject state = JsonParser.parseString(Files.readString(stateFile)).getAsJsonObject();
+        JsonObject seed = state.getAsJsonObject("seed");
+        List<String> added = List.of("mini-mal", "classic-longboard", "twin-fin-fish");
+        seed.getAsJsonArray("models").asList().removeIf(model -> added.contains(model.getAsJsonObject().get("id").getAsString()));
+        seed.getAsJsonArray("boards").asList().removeIf(board -> added.contains(board.getAsJsonObject().get("modelId").getAsString()));
+        Files.writeString(stateFile, state.toString());
+
+        start();
+        assertEquals(booking, object(get("bookings")).getAsJsonArray("lessons").get(0));
+        assertEquals(1, remaining("slot-001"));
+        assertEquals(2, available("soft-top-cruiser"));
+        assertEquals(2, available("twin-fin-fish"));
+        assertEquals(201, post("rentals", "{\"modelId\":\"twin-fin-fish\",\"tier\":\"HOURLY\",\"name\":\"Leo\"}").statusCode());
+        restart();
+        assertEquals(1, available("twin-fin-fish"));
+        assertEquals(200, post("bookings/TB-1/cancel", "").statusCode());
+        assertEquals(3, available("soft-top-cruiser"));
     }
 
     @Test
@@ -77,6 +122,12 @@ class LocalServerTest {
         assertEquals(404, get("events/beach-clean-up/results").statusCode(), "community events are not scored");
         assertEquals(200, HTTP.send(HttpRequest.newBuilder(URI.create(base + "lessons.html")).build(),
                 HttpResponse.BodyHandlers.discarding()).statusCode(), "the frontend is served too");
+        HttpResponse<Void> font = HTTP.send(HttpRequest.newBuilder(
+                URI.create(base + "assets/fonts/fraunces-variable.woff2")).build(), HttpResponse.BodyHandlers.discarding());
+        assertEquals(200, font.statusCode(), "the self-hosted fonts are served");
+        assertEquals("font/woff2", font.headers().firstValue("Content-Type").orElse(""));
+        assertEquals("public, max-age=604800", font.headers().firstValue("Cache-Control").orElse(""),
+                "fonts are cached, so the text does not redraw on every page");
     }
 
     @Test
@@ -120,10 +171,16 @@ class LocalServerTest {
         assertEquals(3, available("performance-thruster"));
         assertEquals(409, post("bookings/TB-3/cancel", "").statusCode());
         assertEquals(200, post("rentals/RN-2/return", "{}").statusCode(), "a restored rental can be returned");
-        assertEquals(409, post("bookings", "{\"slotId\":\"slot-002\",\"name\":\"Ben\",\"channel\":\"APP\"}").statusCode(),
-                "the restored swell still blocks beginner lessons at North Beach");
+        HttpResponse<String> roughConditionsBooking = post("bookings",
+                "{\"slotId\":\"slot-005\",\"name\":\"Ben\",\"channel\":\"APP\"}");
+        assertEquals(201, roughConditionsBooking.statusCode(), "rough conditions are advisory for online bookings");
+        JsonObject bookedWithWarning = object(roughConditionsBooking);
+        assertEquals("TB-4", bookedWithWarning.get("id").getAsString(), "booking numbers continue after a restart");
+        assertEquals("CONFIRMED", bookedWithWarning.get("status").getAsString());
+        assertFalse(bookedWithWarning.get("conditionsOk").getAsBoolean());
+        assertEquals(1, remaining("slot-005"));
         JsonObject next = object(post("bookings", "{\"slotId\":\"slot-004\",\"name\":\"Ben\",\"channel\":\"APP\"}"));
-        assertEquals("TB-4", next.get("id").getAsString(), "booking numbers continue after a restart");
+        assertEquals("TB-5", next.get("id").getAsString(), "the advisory booking uses a booking number");
     }
 
     @Test

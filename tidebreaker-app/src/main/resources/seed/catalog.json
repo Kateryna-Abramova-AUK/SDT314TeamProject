@@ -108,6 +108,33 @@
       "volumeLitres": 28,
       "material": "PU/fibreglass",
       "illustration": "performance-thruster.svg"
+    },
+    {
+      "id": "mini-mal",
+      "name": "Mini Mal",
+      "level": "BEGINNER",
+      "lengthFt": 7.6,
+      "volumeLitres": 55,
+      "material": "epoxy",
+      "illustration": "mini-mal.svg"
+    },
+    {
+      "id": "classic-longboard",
+      "name": "Classic Longboard",
+      "level": "BEGINNER",
+      "lengthFt": 9.4,
+      "volumeLitres": 76,
+      "material": "epoxy",
+      "illustration": "classic-longboard.svg"
+    },
+    {
+      "id": "twin-fin-fish",
+      "name": "Twin-Fin Fish",
+      "level": "ADVANCED",
+      "lengthFt": 5.9,
+      "volumeLitres": 36,
+      "material": "PU/fibreglass",
+      "illustration": "twin-fin-fish.svg"
     }
   ],
   "boards": [
@@ -142,6 +169,30 @@
     {
       "id": "PT-03",
       "modelId": "performance-thruster"
+    },
+    {
+      "id": "MM-01",
+      "modelId": "mini-mal"
+    },
+    {
+      "id": "MM-02",
+      "modelId": "mini-mal"
+    },
+    {
+      "id": "CL-01",
+      "modelId": "classic-longboard"
+    },
+    {
+      "id": "CL-02",
+      "modelId": "classic-longboard"
+    },
+    {
+      "id": "TF-01",
+      "modelId": "twin-fin-fish"
+    },
+    {
+      "id": "TF-02",
+      "modelId": "twin-fin-fish"
     }
   ],
   "rates": [

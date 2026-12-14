@@ -16,7 +16,8 @@ final class StaticFiles implements HttpHandler {
             "html", "text/html; charset=utf-8",
             "css", "text/css; charset=utf-8",
             "js", "text/javascript; charset=utf-8",
-            "svg", "image/svg+xml");
+            "svg", "image/svg+xml",
+            "woff2", "font/woff2");
 
     private final Path root;
 
@@ -40,7 +41,10 @@ final class StaticFiles implements HttpHandler {
             return;
         }
         exchange.getResponseHeaders().set("Content-Type", TYPES.get(extension));
-        exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+        // Pages, styles and scripts are checked on every load; fonts rarely change, so the browser keeps them for a
+        // week instead of downloading them again and redrawing the text on every page.
+        exchange.getResponseHeaders().set("Cache-Control",
+                extension.equals("woff2") ? "public, max-age=604800" : "no-cache");
         if (method.equals("HEAD")) {
             exchange.sendResponseHeaders(200, -1);
             exchange.close();

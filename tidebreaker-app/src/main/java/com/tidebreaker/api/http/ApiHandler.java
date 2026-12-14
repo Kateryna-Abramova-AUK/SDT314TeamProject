@@ -85,6 +85,7 @@ final class ApiHandler implements HttpHandler {
             if (matches(path, "bookings", "*", "cancel")) return ok(school.cancelBooking(id));
             if (matches(path, "rentals")) return new Response(201, school.rentBoard(body));
             if (matches(path, "rentals", "*", "return")) return ok(school.returnRental(id, body));
+            if (matches(path, "packages", "*", "purchase")) return new Response(201, school.purchasePackage(id, body));
             if (matches(path, "events", "*", "register")) return new Response(201, school.register(id, body));
             if (matches(path, "conditions")) return ok(school.updateConditions(body));
         }

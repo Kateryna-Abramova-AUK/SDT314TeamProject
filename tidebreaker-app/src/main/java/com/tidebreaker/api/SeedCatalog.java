@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -69,6 +70,23 @@ public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, Lis
         } catch (RuntimeException e) {
             throw new IOException("Invalid seed/catalog.json", e);
         }
+    }
+
+    /** Adds newly released board models and their stock without replacing the saved catalogue. */
+    SeedCatalog withNewFleetModels(SeedCatalog current) {
+        Set<String> modelIds = new HashSet<>(models.stream().map(Model::id).toList());
+        List<Model> additions = current.models().stream().filter(model -> !modelIds.contains(model.id())).toList();
+        if (additions.isEmpty()) return this;
+
+        Set<String> addedIds = new HashSet<>(additions.stream().map(Model::id).toList());
+        List<Model> expandedModels = new ArrayList<>(models);
+        expandedModels.addAll(additions);
+        List<Board> expandedBoards = new ArrayList<>(boards);
+        current.boards().stream().filter(board -> addedIds.contains(board.modelId())).forEach(expandedBoards::add);
+        SeedCatalog expanded = new SeedCatalog(beaches, instructors, lessons, schedule, List.copyOf(expandedModels),
+                List.copyOf(expandedBoards), rates, rentalOptions, activities, packages, extras, events);
+        expanded.validateIds();
+        return expanded;
     }
 
     public void validateIds() {
