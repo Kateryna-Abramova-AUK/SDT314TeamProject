@@ -4,6 +4,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Approved Customer Service templates*/
+
+/**
+ * Design pattern: Prototype.
+ * Purpose: MessageLibrary clones approved message wording before customer-specific details are added.
+ * Usage: Create a copy from MessageLibrary instead of editing a shared template.
+ */
 public final class MessageLibrary {
     public static final String BOOKING_CONFIRMED = "booking-confirmed";
     public static final String WEATHER_CHANGE = "weather-change";

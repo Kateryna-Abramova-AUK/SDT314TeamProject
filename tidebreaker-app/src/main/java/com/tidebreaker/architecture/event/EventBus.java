@@ -5,6 +5,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+
+/**
+ * Design pattern: Event-Driven Architecture.
+ * Purpose: EventBus publishes domain facts so independent subscribers can react without direct coupling.
+ * Usage: Subscribe listeners to DomainEvent values and publish immutable event payloads.
+ */
 public final class EventBus {
     private final Map<String, List<EventListener>> listeners = new ConcurrentHashMap<>();
 

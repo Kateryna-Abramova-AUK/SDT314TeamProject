@@ -1,5 +1,11 @@
 package com.tidebreaker.staff;
 
+
+/**
+ * Design pattern: Factory Method.
+ * Purpose: InstructorOnboarding lets onboarding subclasses decide which staff implementation to construct.
+ * Usage: Use the onboarding subclass for a role and keep staff construction behind StaffMember.
+ */
 public final class InstructorOnboarding extends StaffOnboarding {
     private final String certification;
 

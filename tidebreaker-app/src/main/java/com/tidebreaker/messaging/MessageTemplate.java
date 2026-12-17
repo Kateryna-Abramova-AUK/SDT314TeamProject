@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+
+/**
+ * Design pattern: Prototype.
+ * Purpose: MessageTemplate clones approved message wording before customer-specific details are added.
+ * Usage: Create a copy from MessageLibrary instead of editing a shared template.
+ */
 public final class MessageTemplate implements Cloneable {
     private final String subject;
     private final String greeting;

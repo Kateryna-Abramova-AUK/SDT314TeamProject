@@ -4,6 +4,12 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+
+/**
+ * Design pattern: Abstract Factory and Builder.
+ * Purpose: CompetitionKitFactory groups event registration and scoring components and assembles validated competitions.
+ * Usage: Use EventKitFactory for a compatible event family and CompetitionEvent.Builder for optional fields.
+ */
 public final class CompetitionKitFactory implements EventKitFactory {
     private final Map<String, Double> scores = new HashMap<>();   // shared by scoring + board
 

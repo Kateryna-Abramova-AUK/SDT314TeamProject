@@ -1,5 +1,11 @@
 package com.tidebreaker.catalog;
 
+
+/**
+ * Design pattern: Composite and Decorator.
+ * Purpose: PrivateCoaching treats lessons, bundles, and stackable course extras through the CourseItem contract.
+ * Usage: Compose bundles and add extras at runtime without changing course classes.
+ */
 public final class PrivateCoaching extends CourseExtra {
     private final int sessions;
 

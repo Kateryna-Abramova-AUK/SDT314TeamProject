@@ -4,6 +4,12 @@ import com.tidebreaker.frontdesk.BookingSummary;
 import com.tidebreaker.gear.SkillLevel;
 import com.tidebreaker.notifications.Contact;
 
+
+/**
+ * Design pattern: Client-Server.
+ * Purpose: BookingClient separates the caller-facing booking contract from the server implementation.
+ * Usage: Call the API through BookingClient or implement it for a new server transport.
+ */
 public final class BookingClient {
     private final BookingApi server;
 

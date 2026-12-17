@@ -5,6 +5,12 @@ import java.util.List;
 import java.util.Locale;
 
 /** A program made of lessons and/or smaller programs, sold at a bundle discount. */
+
+/**
+ * Design pattern: Composite and Decorator.
+ * Purpose: CourseBundle treats lessons, bundles, and stackable course extras through the CourseItem contract.
+ * Usage: Compose bundles and add extras at runtime without changing course classes.
+ */
 public final class CourseBundle implements CourseItem {
     private final String name;
     private final double discountPercent;

@@ -2,6 +2,12 @@ package com.tidebreaker.catalog;
 
 import java.util.Locale;
 
+
+/**
+ * Design pattern: Composite and Decorator.
+ * Purpose: Lesson treats lessons, bundles, and stackable course extras through the CourseItem contract.
+ * Usage: Compose bundles and add extras at runtime without changing course classes.
+ */
 public final class Lesson implements CourseItem {
     private final String name;
     private final int hours;

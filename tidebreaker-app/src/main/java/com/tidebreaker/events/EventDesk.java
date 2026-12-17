@@ -1,6 +1,12 @@
 package com.tidebreaker.events;
 
 /** Runs any kind of event */
+
+/**
+ * Design pattern: Abstract Factory and Builder.
+ * Purpose: EventDesk groups event registration and scoring components and assembles validated competitions.
+ * Usage: Use EventKitFactory for a compatible event family and CompetitionEvent.Builder for optional fields.
+ */
 public final class EventDesk {
     private EventDesk() { }
 

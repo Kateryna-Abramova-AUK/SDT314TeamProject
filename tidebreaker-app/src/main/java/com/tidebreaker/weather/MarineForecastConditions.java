@@ -3,6 +3,12 @@ package com.tidebreaker.weather;
 import com.tidebreaker.weather.marineapi.MarineForecastClient;
 import java.util.Map;
 
+
+/**
+ * Design pattern: Adapter and Proxy.
+ * Purpose: MarineForecastConditions translates provider observations to domain reports and caches the same interface.
+ * Usage: Depend on ConditionsService; wrap MarineForecastConditions with CachedConditions for reuse.
+ */
 public final class MarineForecastConditions implements ConditionsService {
     private static final double METERS_PER_FOOT = 0.3048;
     private static final double KMH_PER_KNOT = 1.852;

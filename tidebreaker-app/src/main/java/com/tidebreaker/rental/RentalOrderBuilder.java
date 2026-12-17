@@ -1,5 +1,11 @@
 package com.tidebreaker.rental;
 
+
+/**
+ * Design pattern: Builder and Strategy.
+ * Purpose: RentalOrderBuilder assembles validated rental orders while swapping pricing algorithms independently.
+ * Usage: Use RentalOrderBuilder for order options and RentalPricingStrategy for the calculation.
+ */
 public final class RentalOrderBuilder {
     private static final double BOARD = 25, WETSUIT = 15, LEASH = 5,
             FINS = 8, ROOF_RACK = 10, INSURANCE = 12;

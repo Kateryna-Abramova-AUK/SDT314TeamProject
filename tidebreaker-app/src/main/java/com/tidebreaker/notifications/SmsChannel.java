@@ -1,5 +1,11 @@
 package com.tidebreaker.notifications;
 
+
+/**
+ * Design pattern: Bridge.
+ * Purpose: SmsChannel separates message abstractions from independently selected delivery implementations.
+ * Usage: Combine a BookingNotice or WeatherAlert with any DeliveryChannel at runtime.
+ */
 public final class SmsChannel implements DeliveryChannel {
     private static final int MAX_LENGTH = 160;
 

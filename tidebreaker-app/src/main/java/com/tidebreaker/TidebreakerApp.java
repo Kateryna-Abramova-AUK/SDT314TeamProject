@@ -54,6 +54,12 @@ import java.util.List;
 import java.util.Locale;
 
 /** One day at the Tidebreaker surf school, run end to end. */
+
+/**
+ * Design pattern: Application Composition.
+ * Purpose: TidebreakerApp runs the console end-to-end demonstration and composes the project patterns.
+ * Usage: Use main as a teaching/demo entry point rather than as domain or presentation infrastructure.
+ */
 public final class TidebreakerApp {
     private static final String BEACH = "North Beach";
     private static final String BEGINNER_LESSON = "Beginner lesson";

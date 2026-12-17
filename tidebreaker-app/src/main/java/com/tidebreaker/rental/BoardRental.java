@@ -3,6 +3,12 @@ package com.tidebreaker.rental;
 import com.tidebreaker.inventory.EquipmentInventory;
 
 /** A priced order and the checkout it can close. */
+
+/**
+ * Design pattern: Builder and Strategy.
+ * Purpose: BoardRental assembles validated rental orders while swapping pricing algorithms independently.
+ * Usage: Use RentalOrderBuilder for order options and RentalPricingStrategy for the calculation.
+ */
 public final class BoardRental {
     private final RentalOrder order;
     private final EquipmentInventory.Checkout checkout;

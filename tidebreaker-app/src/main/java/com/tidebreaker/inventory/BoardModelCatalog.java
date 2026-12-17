@@ -5,6 +5,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Maintains one consistent specification per board model name. */
+
+/**
+ * Design pattern: Singleton and Flyweight.
+ * Purpose: BoardModelCatalog shares one equipment inventory and reuses immutable BoardModel specifications.
+ * Usage: Register boards once and keep only board IDs and status outside the shared model.
+ */
 public final class BoardModelCatalog {
     private static final Map<String, BoardModel> MODELS = new HashMap<>();
 

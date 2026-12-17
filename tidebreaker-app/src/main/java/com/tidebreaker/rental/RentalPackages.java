@@ -4,6 +4,12 @@ import com.tidebreaker.gear.GearKit;
 import com.tidebreaker.gear.SkillLevel;
 import com.tidebreaker.inventory.EquipmentInventory;
 
+
+/**
+ * Design pattern: Builder and Facade.
+ * Purpose: RentalPackages provides convenient rental package assembly behind the low-level builder.
+ * Usage: Use it for standard lesson-kit and board-rental combinations.
+ */
 public final class RentalPackages {
     private RentalPackages() { }
 

@@ -16,6 +16,12 @@ import java.util.Objects;
  * One simple entry point for desk staff. Booking a lesson touches the calendar, gear,
  * rentals, inventory, forecast and customer messages; staff only call bookLesson().
  */
+
+/**
+ * Design pattern: Facade.
+ * Purpose: FrontDesk provides a simple interface over booking, inventory, weather, rental, and notification workflows.
+ * Usage: Use FrontDesk operations for normal booking flows instead of coordinating every subsystem directly.
+ */
 public final class FrontDesk {
     public record WeatherReview(SurfReport report, List<BookingSummary> cancelled) {
         public WeatherReview {

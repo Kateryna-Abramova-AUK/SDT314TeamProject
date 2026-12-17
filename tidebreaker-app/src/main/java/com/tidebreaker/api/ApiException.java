@@ -1,6 +1,12 @@
 package com.tidebreaker.api;
 
 /** A rejected request, with the HTTP status that best describes why. */
+
+/**
+ * Design pattern: Layered Architecture.
+ * Purpose: ApiException defines application-service and infrastructure-facing boundaries for the web API.
+ * Usage: Use SurfSchoolService for workflows and keep transport-independent JSON/catalog behavior separate.
+ */
 public final class ApiException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 

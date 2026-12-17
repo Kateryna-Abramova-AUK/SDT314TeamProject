@@ -1,5 +1,11 @@
 package com.tidebreaker.gear;
 
+
+/**
+ * Design pattern: Abstract Factory.
+ * Purpose: BeginnerGearFactory creates wetsuit-and-leash families that match the customer skill level.
+ * Usage: Choose a concrete GearFactory and consume GearKit without constructing incompatible gear.
+ */
 public final class BeginnerGearFactory implements GearFactory {
     @Override public Wetsuit createWetsuit()   { return new PaddedWetsuit(); }
     @Override public Leash createLeash()       { return new CoiledLeash(); }

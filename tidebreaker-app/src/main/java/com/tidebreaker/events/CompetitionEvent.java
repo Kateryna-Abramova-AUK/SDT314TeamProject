@@ -6,6 +6,12 @@ import java.util.List;
 import java.util.Locale;
 
 /** immutable competition plan*/
+
+/**
+ * Design pattern: Abstract Factory and Builder.
+ * Purpose: CompetitionEvent groups event registration and scoring components and assembles validated competitions.
+ * Usage: Use EventKitFactory for a compatible event family and CompetitionEvent.Builder for optional fields.
+ */
 public final class CompetitionEvent {
     private final String name, location, permitNumber;
     private final LocalDate date;

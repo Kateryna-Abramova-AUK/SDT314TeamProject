@@ -8,6 +8,12 @@ import java.util.Objects;
 /**
  * Single source of truth for the school's individually tracked boards.
  */
+
+/**
+ * Design pattern: Singleton and Flyweight.
+ * Purpose: EquipmentInventory shares one equipment inventory and reuses immutable BoardModel specifications.
+ * Usage: Register boards once and keep only board IDs and status outside the shared model.
+ */
 public final class EquipmentInventory {
     private static volatile EquipmentInventory instance;
     private final Map<String, Board> boards = new LinkedHashMap<>();

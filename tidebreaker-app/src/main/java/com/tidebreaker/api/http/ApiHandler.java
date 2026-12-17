@@ -20,6 +20,12 @@ import java.util.List;
 import java.util.Map;
 
 /** Translates HTTP requests under /api/ into calls on the surf school, and results or errors into JSON. */
+
+/**
+ * Design pattern: Client-Server and Layered Architecture.
+ * Purpose: ApiHandler provides the HTTP presentation boundary to the application service.
+ * Usage: Keep transport and static-file concerns here while delegating domain work to SurfSchoolService.
+ */
 final class ApiHandler implements HttpHandler {
     private static final System.Logger LOG = System.getLogger(ApiHandler.class.getName());
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();

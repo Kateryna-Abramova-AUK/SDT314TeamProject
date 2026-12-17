@@ -5,6 +5,12 @@ import com.tidebreaker.frontdesk.FrontDesk;
 import com.tidebreaker.gear.SkillLevel;
 import com.tidebreaker.notifications.Contact;
 
+
+/**
+ * Design pattern: Client-Server.
+ * Purpose: InMemoryBookingServer separates the caller-facing booking contract from the server implementation.
+ * Usage: Call the API through BookingClient or implement it for a new server transport.
+ */
 public final class InMemoryBookingServer implements BookingApi {
     private final FrontDesk frontDesk;
 

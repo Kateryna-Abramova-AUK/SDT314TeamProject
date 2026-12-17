@@ -17,6 +17,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Shared calendar and booking lifecycle for the front desk, phone desk and customer app.
  */
+
+/**
+ * Design pattern: Observer.
+ * Purpose: BookingSystem notifies registered observers when the shared booking calendar changes.
+ * Usage: Publish a BookingEvent instead of calling observers as concrete dependencies.
+ */
 public final class BookingSystem {
     private static final System.Logger LOG = System.getLogger(BookingSystem.class.getName());
     private record Slot(String service, String time) { }

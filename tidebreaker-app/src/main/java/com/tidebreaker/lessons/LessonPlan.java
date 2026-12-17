@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A lesson plan that is copied from a master template */
+
+/**
+ * Design pattern: Prototype.
+ * Purpose: LessonPlan creates independent lesson-plan copies from approved templates.
+ * Usage: Register one master plan and create a fresh copy for each session.
+ */
 public final class LessonPlan implements Copyable<LessonPlan> {
     private String title;
     private final String skillLevel;

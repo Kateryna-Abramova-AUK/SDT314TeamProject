@@ -3,6 +3,12 @@ package com.tidebreaker.staff;
 import java.util.HashMap;
 import java.util.Map;
 
+
+/**
+ * Design pattern: Factory Method.
+ * Purpose: StaffOnboarding lets onboarding subclasses decide which staff implementation to construct.
+ * Usage: Use the onboarding subclass for a role and keep staff construction behind StaffMember.
+ */
 public abstract class StaffOnboarding {
     // Share the sequence across onboarding instances so staff IDs stay unique within each role.
     private static final Map<String, Integer> LAST_ID_NUMBER_BY_ROLE = new HashMap<>();

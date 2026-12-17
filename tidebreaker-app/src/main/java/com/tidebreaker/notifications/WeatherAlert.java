@@ -6,6 +6,12 @@ import com.tidebreaker.messaging.MessageTemplate;
 import com.tidebreaker.weather.SurfReport;
 
 /** Urgent cancellation: marked as urgent and states the conditions that caused it. */
+
+/**
+ * Design pattern: Bridge.
+ * Purpose: WeatherAlert separates message abstractions from independently selected delivery implementations.
+ * Usage: Combine a BookingNotice or WeatherAlert with any DeliveryChannel at runtime.
+ */
 public final class WeatherAlert extends Notification {
     private final Confirmation confirmation;
     private final MessageTemplate template;

@@ -2,6 +2,12 @@ package com.tidebreaker.architecture.event;
 
 import java.time.Instant;
 
+
+/**
+ * Design pattern: Event-Driven Architecture.
+ * Purpose: DomainEvent publishes domain facts so independent subscribers can react without direct coupling.
+ * Usage: Subscribe listeners to DomainEvent values and publish immutable event payloads.
+ */
 public record DomainEvent(String type, String source, String detail, Instant occurredAt) {
     public static final String WEATHER_CHANGED = "WEATHER_CHANGED";
 

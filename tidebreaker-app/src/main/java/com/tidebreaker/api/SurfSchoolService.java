@@ -60,6 +60,12 @@ import java.util.regex.Pattern;
  * On startup the journal is replayed through the same workflows, which restores booking IDs, remaining
  * places, checked-out boards and weather cancellations under the same validation rules.
  */
+
+/**
+ * Design pattern: Layered Architecture.
+ * Purpose: SurfSchoolService defines application-service and infrastructure-facing boundaries for the web API.
+ * Usage: Use SurfSchoolService for workflows and keep transport-independent JSON/catalog behavior separate.
+ */
 public final class SurfSchoolService implements AutoCloseable {
     public static final String CONDITIONS_SOURCE =
             "Local demonstration conditions from the simulated marine provider, not live weather data.";

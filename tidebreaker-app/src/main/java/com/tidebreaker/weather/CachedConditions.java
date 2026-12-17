@@ -7,6 +7,12 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Reuses recent surf reports by beach to limit requests to the forecast provider. */
+
+/**
+ * Design pattern: Adapter and Proxy.
+ * Purpose: CachedConditions translates provider observations to domain reports and caches the same interface.
+ * Usage: Depend on ConditionsService; wrap MarineForecastConditions with CachedConditions for reuse.
+ */
 public final class CachedConditions implements ConditionsService {
     private record Entry(SurfReport report, Instant fetchedAt) { }
 

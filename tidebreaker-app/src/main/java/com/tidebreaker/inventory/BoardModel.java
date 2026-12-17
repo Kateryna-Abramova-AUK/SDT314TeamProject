@@ -7,6 +7,12 @@ import java.util.Locale;
  * Specification shared by every board of the same model. Immutable, so one object can be
  * used by hundreds of boards; per-board data (id, status) lives in EquipmentInventory.
  */
+
+/**
+ * Design pattern: Singleton and Flyweight.
+ * Purpose: BoardModel shares one equipment inventory and reuses immutable BoardModel specifications.
+ * Usage: Register boards once and keep only board IDs and status outside the shared model.
+ */
 public final class BoardModel {
     private final String name;
     private final double lengthFt;

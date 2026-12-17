@@ -33,6 +33,12 @@ import java.security.MessageDigest;
  * (HTTP Basic authentication, any user name). When it is absent or blank, access is open, locally and hosted.
  * GET /health always answers without a password, for the platform's health check; it reveals no data.
  */
+
+/**
+ * Design pattern: Client-Server and Layered Architecture.
+ * Purpose: TidebreakerServer provides the HTTP presentation boundary to the application service.
+ * Usage: Keep transport and static-file concerns here while delegating domain work to SurfSchoolService.
+ */
 public final class TidebreakerServer {
     static final String PASSWORD_VARIABLE = "TIDEBREAKER_DEMO_PASSWORD";
 

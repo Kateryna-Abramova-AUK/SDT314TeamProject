@@ -2,6 +2,12 @@ package com.tidebreaker.rental;
 
 import java.util.Locale;
 
+
+/**
+ * Design pattern: Builder and Strategy.
+ * Purpose: RentalOrder assembles validated rental orders while swapping pricing algorithms independently.
+ * Usage: Use RentalOrderBuilder for order options and RentalPricingStrategy for the calculation.
+ */
 public final class RentalOrder {
     private final String customer;
     private final PricingTier tier;

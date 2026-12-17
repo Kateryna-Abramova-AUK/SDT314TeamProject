@@ -20,6 +20,12 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 /** One journal and its original seed, replaced together after each successful operation. */
+
+/**
+ * Design pattern: Layered Architecture.
+ * Purpose: LocalStore provides the local infrastructure adapter used to persist runtime application data.
+ * Usage: Keep file-system serialization here instead of in domain or presentation classes.
+ */
 public final class LocalStore implements AutoCloseable {
     /** Reads and writes the JSON files: the saved state and the seed catalogue. */
     public static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).setPrettyPrinting().create();

@@ -4,6 +4,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Keeps master lesson plans and hands out independent copies */
+
+/**
+ * Design pattern: Prototype.
+ * Purpose: LessonPlanRegistry creates independent lesson-plan copies from approved templates.
+ * Usage: Register one master plan and create a fresh copy for each session.
+ */
 public final class LessonPlanRegistry {
     private final Map<String, LessonPlan> templates = new HashMap<>();
 

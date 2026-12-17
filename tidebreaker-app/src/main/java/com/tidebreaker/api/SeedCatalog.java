@@ -19,6 +19,12 @@ import java.util.Set;
 import java.util.function.Function;
 import static com.tidebreaker.persistence.LocalStore.JSON;
 
+
+/**
+ * Design pattern: Layered Architecture.
+ * Purpose: SeedCatalog defines application-service and infrastructure-facing boundaries for the web API.
+ * Usage: Use SurfSchoolService for workflows and keep transport-independent JSON/catalog behavior separate.
+ */
 public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, List<Lesson> lessons,
                           List<Slot> schedule, List<Model> models, List<Board> boards, List<Rate> rates,
                           RentalOptions rentalOptions, List<Activity> activities, List<Package> packages,

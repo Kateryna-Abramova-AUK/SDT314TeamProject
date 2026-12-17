@@ -3,6 +3,12 @@ package com.tidebreaker.weather;
 import com.tidebreaker.gear.SkillLevel;
 import java.util.Locale;
 
+
+/**
+ * Design pattern: Adapter and Proxy.
+ * Purpose: SurfReport translates provider observations to domain reports and caches the same interface.
+ * Usage: Depend on ConditionsService; wrap MarineForecastConditions with CachedConditions for reuse.
+ */
 public record SurfReport(String beach, double waveHeightMeters, double windKmh) {
     public SurfReport {
         if (!Double.isFinite(waveHeightMeters) || waveHeightMeters < 0

@@ -11,6 +11,12 @@ import java.util.Locale;
 import java.util.Map;
 
 /** Serves the frontend/ folder, so the pages and the API share one origin and need no CORS setup. */
+
+/**
+ * Design pattern: Client-Server and Layered Architecture.
+ * Purpose: StaticFiles provides the HTTP presentation boundary to the application service.
+ * Usage: Keep transport and static-file concerns here while delegating domain work to SurfSchoolService.
+ */
 final class StaticFiles implements HttpHandler {
     private static final Map<String, String> TYPES = Map.of(
             "html", "text/html; charset=utf-8",

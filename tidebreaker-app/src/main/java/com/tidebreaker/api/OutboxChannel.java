@@ -9,6 +9,12 @@ import java.util.List;
  * the notice is kept in an outbox the customer can read on the My Bookings page.
  * A further implementor on the delivery side of the Notification/DeliveryChannel bridge.
  */
+
+/**
+ * Design pattern: Layered Architecture.
+ * Purpose: OutboxChannel defines application-service and infrastructure-facing boundaries for the web API.
+ * Usage: Use SurfSchoolService for workflows and keep transport-independent JSON/catalog behavior separate.
+ */
 final class OutboxChannel implements DeliveryChannel {
     /** What was sent and to whom. The email address or phone number is deliberately not kept: notices are public. */
     record Notice(String customer, String channel, String subject, String body) { }
