@@ -1,7 +1,6 @@
 package com.tidebreaker.rental;
 
 public final class OffPeakRentalPricing implements RentalPricingStrategy {
-    /** The off-peak discount: used by the calculation below and shown to customers. */
     public static final int DISCOUNT_PERCENT = 10;
 
     private final StandardRentalPricing standardPricing;

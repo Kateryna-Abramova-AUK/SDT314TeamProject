@@ -5,7 +5,6 @@ import com.tidebreaker.messaging.MessageLibrary;
 import com.tidebreaker.messaging.MessageTemplate;
 import com.tidebreaker.weather.SurfReport;
 
-/** Urgent cancellation: marked as urgent and states the conditions that caused it. */
 public final class WeatherAlert extends Notification {
     private final Confirmation confirmation;
     private final MessageTemplate template;

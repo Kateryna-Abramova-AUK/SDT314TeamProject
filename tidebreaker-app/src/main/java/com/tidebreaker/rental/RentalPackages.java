@@ -34,7 +34,6 @@ public final class RentalPackages {
         return rentLessonKit(EquipmentInventory.getInstance(), customer, level);
     }
 
-    /** Selects and rents a suitable board in one inventory operation. */
     public static BoardRental rentLessonKit(EquipmentInventory inventory, String customer, SkillLevel level) {
         RentalOrderBuilder builder = fromKit(customer, PricingTier.HOURLY, GearKit.forLevel(level), null)
                 .addInsurance();

@@ -1,13 +1,11 @@
 package com.tidebreaker.inventory;
 
-import com.tidebreaker.gear.SkillLevel;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Single source of truth for the school's individually tracked boards.
- */
+import com.tidebreaker.gear.SkillLevel;
+
 public final class EquipmentInventory {
     private static volatile EquipmentInventory instance;
     private final Map<String, Board> boards = new LinkedHashMap<>();
@@ -20,7 +18,6 @@ public final class EquipmentInventory {
         Board(BoardModel model) { this.model = model; }
     }
 
-    /** A return must present the credential issued for this particular checkout. */
     public static final class Checkout {
         private final String boardId;
 
@@ -59,7 +56,6 @@ public final class EquipmentInventory {
         return board.checkout;
     }
 
-    /** Finds the first available board suited to the level. */
     public synchronized String availableBoardFor(SkillLevel level) {
         for (Map.Entry<String, Board> board : boards.entrySet()) {
             if (board.getValue().model.level() == level && board.getValue().status == EquipmentStatus.AVAILABLE) {

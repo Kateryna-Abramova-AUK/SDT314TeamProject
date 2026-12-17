@@ -1,12 +1,9 @@
 package com.tidebreaker.inventory;
 
-import com.tidebreaker.gear.SkillLevel;
 import java.util.Locale;
 
-/**
- * Specification shared by every board of the same model. Immutable, so one object can be
- * used by hundreds of boards; per-board data (id, status) lives in EquipmentInventory.
- */
+import com.tidebreaker.gear.SkillLevel;
+
 public final class BoardModel {
     private final String name;
     private final double lengthFt;

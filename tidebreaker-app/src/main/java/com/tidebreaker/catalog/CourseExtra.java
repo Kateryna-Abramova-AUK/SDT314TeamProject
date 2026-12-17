@@ -2,7 +2,6 @@ package com.tidebreaker.catalog;
 
 import java.util.Locale;
 
-/** An optional add-on wrapped around any course item; extras can be stacked. */
 public abstract class CourseExtra implements CourseItem {
     protected final CourseItem course;
 

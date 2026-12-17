@@ -1,10 +1,5 @@
 package com.tidebreaker.persistence;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
-import com.google.gson.Strictness;
-import com.tidebreaker.api.SeedCatalog;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.ByteBuffer;
@@ -19,12 +14,15 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 
-/** One journal and its original seed, replaced together after each successful operation. */
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.Strictness;
+import com.tidebreaker.api.SeedCatalog;
+
 public final class LocalStore implements AutoCloseable {
-    /** Reads and writes the JSON files: the saved state and the seed catalogue. */
     public static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).setPrettyPrinting().create();
 
-    /** A successful state change: what was asked (input), when, and the ID it produced or affected. */
     public record Operation(String kind, String id, String at, JsonObject input) { }
     public record State(int version, SeedCatalog seed, List<Operation> operations) {
         public State(SeedCatalog seed, List<Operation> operations) {

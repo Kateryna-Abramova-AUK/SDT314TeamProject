@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class CompetitionKitFactory implements EventKitFactory {
-    private final Map<String, Double> scores = new HashMap<>();   // shared by scoring + board
+    private final Map<String, Double> scores = new HashMap<>();   
 
     @Override public CompetitionKitFactory forEvent()          { return new CompetitionKitFactory(); }
     @Override public RegistrationForm createRegistrationForm() { return new CompetitorRegistration(); }
@@ -37,7 +37,7 @@ public final class CompetitionKitFactory implements EventKitFactory {
             if (!Double.isFinite(value) || value < 0 || value > 10) {
                 throw new IllegalArgumentException("Judge score must be between 0 and 10");
             }
-            scores.merge(participant, value, Math::max);       // best ride counts
+            scores.merge(participant, value, Math::max);      
         }
     }
 

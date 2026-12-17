@@ -1,14 +1,19 @@
 package com.tidebreaker;
 
-import com.tidebreaker.booking.BookingActivityLog;
-import com.tidebreaker.booking.BookingConflictException;
-import com.tidebreaker.booking.BookingSystem;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+
 import com.tidebreaker.architecture.clientserver.BookingClient;
 import com.tidebreaker.architecture.clientserver.InMemoryBookingServer;
 import com.tidebreaker.architecture.event.DomainEvent;
 import com.tidebreaker.architecture.event.EventBus;
 import com.tidebreaker.architecture.mvc.BookingController;
 import com.tidebreaker.architecture.mvc.ConsoleBookingView;
+import com.tidebreaker.booking.BookingActivityLog;
+import com.tidebreaker.booking.BookingConflictException;
+import com.tidebreaker.booking.BookingSystem;
 import com.tidebreaker.catalog.CourseBundle;
 import com.tidebreaker.catalog.CourseItem;
 import com.tidebreaker.catalog.Lesson;
@@ -38,9 +43,9 @@ import com.tidebreaker.notifications.EmailChannel;
 import com.tidebreaker.notifications.SmsChannel;
 import com.tidebreaker.rental.BoardRental;
 import com.tidebreaker.rental.OffPeakRentalPricing;
+import com.tidebreaker.rental.PricingTier;
 import com.tidebreaker.rental.RentalOrderBuilder;
 import com.tidebreaker.rental.RentalPackages;
-import com.tidebreaker.rental.PricingTier;
 import com.tidebreaker.staff.AssistantOnboarding;
 import com.tidebreaker.staff.InstructorOnboarding;
 import com.tidebreaker.staff.LifeguardOnboarding;
@@ -48,12 +53,7 @@ import com.tidebreaker.staff.StaffMember;
 import com.tidebreaker.weather.CachedConditions;
 import com.tidebreaker.weather.MarineForecastConditions;
 import com.tidebreaker.weather.marineapi.MarineForecastClient;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Locale;
 
-/** One day at the Tidebreaker surf school, run end to end. */
 public final class TidebreakerApp {
     private static final String BEACH = "North Beach";
     private static final String BEGINNER_LESSON = "Beginner lesson";

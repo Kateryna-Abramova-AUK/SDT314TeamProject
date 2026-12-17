@@ -3,7 +3,6 @@ package com.tidebreaker.lessons;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A lesson plan that is copied from a master template */
 public final class LessonPlan implements Copyable<LessonPlan> {
     private String title;
     private final String skillLevel;

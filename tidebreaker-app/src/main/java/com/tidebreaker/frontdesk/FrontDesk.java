@@ -1,5 +1,9 @@
 package com.tidebreaker.frontdesk;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 import com.tidebreaker.booking.BookingSystem;
 import com.tidebreaker.gear.SkillLevel;
 import com.tidebreaker.messaging.MessageLibrary;
@@ -8,14 +12,7 @@ import com.tidebreaker.notifications.Contact;
 import com.tidebreaker.notifications.WeatherAlert;
 import com.tidebreaker.weather.ConditionsService;
 import com.tidebreaker.weather.SurfReport;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
-/**
- * One simple entry point for desk staff. Booking a lesson touches the calendar, gear,
- * rentals, inventory, forecast and customer messages; staff only call bookLesson().
- */
 public final class FrontDesk {
     public record WeatherReview(SurfReport report, List<BookingSummary> cancelled) {
         public WeatherReview {
@@ -47,12 +44,10 @@ public final class FrontDesk {
         bookings.openLessonSlot(service, slot, capacity);
     }
 
-    /** Books the slot, rents a matching kit, assigns a board and notifies the customer. */
     public BookingSummary bookLesson(Contact customer, SkillLevel level, String service, String slot) {
         return notifyCustomer(bookings.bookLesson(customer, level, service, slot, beach, conditions));
     }
 
-    /** Reserves a scheduled lesson before its surf conditions are reviewed. */
     public BookingSummary reserveLesson(Contact customer, SkillLevel level, String service, String slot) {
         return notifyCustomer(bookings.reserveLesson(customer, level, service, slot, beach));
     }
@@ -68,7 +63,6 @@ public final class FrontDesk {
         return booking;
     }
 
-    /** Cancels every booking that is no longer safe, frees its slot and board, and alerts the customer. */
     public List<BookingSummary> weatherCheck() {
         return reviewWeather().cancelled();
     }

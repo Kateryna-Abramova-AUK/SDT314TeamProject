@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** immutable competition plan*/
 public final class CompetitionEvent {
     private final String name, location, permitNumber;
     private final LocalDate date;

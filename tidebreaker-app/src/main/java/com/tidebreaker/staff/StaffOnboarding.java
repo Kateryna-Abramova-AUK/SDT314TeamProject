@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public abstract class StaffOnboarding {
-    // Share the sequence across onboarding instances so staff IDs stay unique within each role.
     private static final Map<String, Integer> LAST_ID_NUMBER_BY_ROLE = new HashMap<>();
 
     protected abstract String idPrefix();

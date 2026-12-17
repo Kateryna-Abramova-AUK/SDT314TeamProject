@@ -12,7 +12,6 @@ public final class EventBus {
         listeners.computeIfAbsent(eventType, key -> new CopyOnWriteArrayList<>()).add(listener);
     }
 
-    /** Delivers on the publishing thread and reports failures after all listeners have run. */
     public void publish(DomainEvent event) {
         RuntimeException failure = null;
         for (EventListener listener : listeners.getOrDefault(event.type(), List.of())) {

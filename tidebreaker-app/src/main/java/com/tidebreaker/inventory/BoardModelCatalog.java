@@ -1,10 +1,10 @@
 package com.tidebreaker.inventory;
 
-import com.tidebreaker.gear.SkillLevel;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Maintains one consistent specification per board model name. */
+import com.tidebreaker.gear.SkillLevel;
+
 public final class BoardModelCatalog {
     private static final Map<String, BoardModel> MODELS = new HashMap<>();
 

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** A program made of lessons and/or smaller programs, sold at a bundle discount. */
 public final class CourseBundle implements CourseItem {
     private final String name;
     private final double discountPercent;

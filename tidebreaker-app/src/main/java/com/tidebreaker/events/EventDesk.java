@@ -1,6 +1,5 @@
 package com.tidebreaker.events;
 
-/** Runs any kind of event */
 public final class EventDesk {
     private EventDesk() { }
 

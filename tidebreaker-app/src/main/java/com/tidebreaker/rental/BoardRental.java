@@ -2,7 +2,6 @@ package com.tidebreaker.rental;
 
 import com.tidebreaker.inventory.EquipmentInventory;
 
-/** A priced order and the checkout it can close. */
 public final class BoardRental {
     private final RentalOrder order;
     private final EquipmentInventory.Checkout checkout;

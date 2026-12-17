@@ -3,7 +3,6 @@ package com.tidebreaker.messaging;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Approved Customer Service templates*/
 public final class MessageLibrary {
     public static final String BOOKING_CONFIRMED = "booking-confirmed";
     public static final String WEATHER_CHANGE = "weather-change";
@@ -13,7 +12,6 @@ public final class MessageLibrary {
 
     private final Map<String, MessageTemplate> approved = new HashMap<>();
 
-    /** A library pre-loaded with standard messages. */
     public static MessageLibrary withStandardTemplates() {
         MessageLibrary library = new MessageLibrary();
         library.approve(BOOKING_CONFIRMED,

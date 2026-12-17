@@ -3,7 +3,6 @@ package com.tidebreaker.lessons;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Keeps master lesson plans and hands out independent copies */
 public final class LessonPlanRegistry {
     private final Map<String, LessonPlan> templates = new HashMap<>();
 

@@ -1,12 +1,5 @@
 package com.tidebreaker.booking;
 
-import com.tidebreaker.gear.SkillLevel;
-import com.tidebreaker.inventory.EquipmentInventory;
-import com.tidebreaker.notifications.Contact;
-import com.tidebreaker.rental.BoardRental;
-import com.tidebreaker.rental.RentalOrder;
-import com.tidebreaker.rental.RentalPackages;
-import com.tidebreaker.weather.ConditionsService;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,9 +7,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Shared calendar and booking lifecycle for the front desk, phone desk and customer app.
- */
+import com.tidebreaker.gear.SkillLevel;
+import com.tidebreaker.inventory.EquipmentInventory;
+import com.tidebreaker.notifications.Contact;
+import com.tidebreaker.rental.BoardRental;
+import com.tidebreaker.rental.RentalOrder;
+import com.tidebreaker.rental.RentalPackages;
+import com.tidebreaker.weather.ConditionsService;
+
 public final class BookingSystem {
     private static final System.Logger LOG = System.getLogger(BookingSystem.class.getName());
     private record Slot(String service, String time) { }
@@ -64,7 +62,6 @@ public final class BookingSystem {
 
     public static BookingSystem getInstance() { return Holder.INSTANCE; }
 
-    /** Places still free in a slot; 0 for an unknown slot. */
     public synchronized int remainingPlaces(String service, String time) {
         Availability availability = slots.get(slot(service, time));
         return availability == null ? 0 : availability.remaining;
@@ -99,7 +96,6 @@ public final class BookingSystem {
         }
     }
 
-    /** Reserves calendar-only services that have no equipment or weather requirements. */
     public synchronized Confirmation book(String customer, String serviceType, String timeSlot) {
         requireText(customer, "Customer");
         Availability availability = availableSlot(serviceType, timeSlot, false);
@@ -113,7 +109,6 @@ public final class BookingSystem {
         return bookLessonWithPolicy(customer, level, serviceType, timeSlot, beach, Objects.requireNonNull(conditions));
     }
 
-    /** Reserves a future session whose conditions will be reviewed separately. */
     public synchronized Lesson reserveLesson(Contact customer, SkillLevel level, String serviceType, String timeSlot,
                                              String beach) {
         return bookLessonWithPolicy(customer, level, serviceType, timeSlot, beach, null);
@@ -143,7 +138,6 @@ public final class BookingSystem {
         return close(confirmation, Status.CANCELLED, true);
     }
 
-    /** Completes service and returns its equipment. The served slot remains used. */
     public synchronized boolean complete(Confirmation confirmation, boolean conditionOk) {
         return close(confirmation, Status.COMPLETED, conditionOk);
     }
