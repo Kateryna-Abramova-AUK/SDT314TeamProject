@@ -13,8 +13,13 @@ public final class BoardRental {
         this.inventory = inventory;
     }
 
-    public RentalOrder order() { return order; }
-    public String boardId() { return checkout.boardId(); }
+    public RentalOrder order() {
+        return order;
+    }
+
+    public String boardId() {
+        return checkout.boardId();
+    }
 
     public boolean returnBoard(boolean conditionOk) {
         return inventory.checkIn(checkout, conditionOk);

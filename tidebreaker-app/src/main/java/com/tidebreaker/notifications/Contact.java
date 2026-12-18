@@ -1,3 +1,4 @@
 package com.tidebreaker.notifications;
 
-public record Contact(String name, String email, String phone, DeliveryChannel preferredChannel) { }
+public record Contact(String name, String email, String phone, DeliveryChannel preferredChannel) {
+}

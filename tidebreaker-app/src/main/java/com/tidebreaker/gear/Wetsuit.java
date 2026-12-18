@@ -1,3 +1,5 @@
 package com.tidebreaker.gear;
 
-public interface Wetsuit { String describe(); }
+public interface Wetsuit {
+    String describe();
+}

@@ -12,5 +12,6 @@ public abstract class Notification {
     }
 
     protected abstract String subject();
+
     protected abstract String body();
 }

@@ -18,9 +18,13 @@ public final class WeatherAlert extends Notification {
                 .addLine("Booking " + confirmation.id() + " is cancelled and fully refundable.");
     }
 
-    @Override protected String subject() {
+    @Override
+    protected String subject() {
         return "URGENT - " + template.renderSubject(confirmation.messageValues());
     }
 
-    @Override protected String body() { return template.renderBody(confirmation.messageValues()); }
+    @Override
+    protected String body() {
+        return template.renderBody(confirmation.messageValues());
+    }
 }

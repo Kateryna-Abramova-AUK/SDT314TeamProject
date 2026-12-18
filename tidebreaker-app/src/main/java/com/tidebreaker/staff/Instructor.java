@@ -8,6 +8,13 @@ final class Instructor extends StaffMember {
         this.certification = certification;
     }
 
-    @Override public void startShift() { System.out.println(name + " is teaching a lesson"); }
-    @Override public String describe() { return staffId + " Instructor " + name + " (" + certification + ")"; }
+    @Override
+    public void startShift() {
+        System.out.println(name + " is teaching a lesson");
+    }
+
+    @Override
+    public String describe() {
+        return staffId + " Instructor " + name + " (" + certification + ")";
+    }
 }

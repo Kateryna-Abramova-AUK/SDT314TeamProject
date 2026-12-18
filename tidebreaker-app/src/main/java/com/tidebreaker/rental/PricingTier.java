@@ -5,5 +5,7 @@ public enum PricingTier {
 
     final int multiplier;
 
-    PricingTier(int multiplier) { this.multiplier = multiplier; }
+    PricingTier(int multiplier) {
+        this.multiplier = multiplier;
+    }
 }

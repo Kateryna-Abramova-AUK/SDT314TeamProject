@@ -8,6 +8,13 @@ final class Lifeguard extends StaffMember {
         this.certification = certification;
     }
 
-    @Override public void startShift() { System.out.println(name + " is watching the lineup"); }
-    @Override public String describe() { return staffId + " Lifeguard " + name + " (" + certification + ")"; }
+    @Override
+    public void startShift() {
+        System.out.println(name + " is watching the lineup");
+    }
+
+    @Override
+    public String describe() {
+        return staffId + " Lifeguard " + name + " (" + certification + ")";
+    }
 }

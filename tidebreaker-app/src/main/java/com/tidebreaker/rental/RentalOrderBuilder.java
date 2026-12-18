@@ -27,12 +27,35 @@ public final class RentalOrderBuilder {
         return this;
     }
 
-    public RentalOrderBuilder addBoard(String board)     { this.board = board; return this; }
-    public RentalOrderBuilder addWetsuit(String wetsuit) { this.wetsuit = wetsuit; return this; }
-    public RentalOrderBuilder addLeash(String leash)     { this.leash = leash; return this; }
-    public RentalOrderBuilder addFins(String fins)       { this.fins = fins; return this; }
-    public RentalOrderBuilder addRoofRack()              { this.roofRack = true; return this; }
-    public RentalOrderBuilder addInsurance()             { this.insurance = true; return this; }
+    public RentalOrderBuilder addBoard(String board) {
+        this.board = board;
+        return this;
+    }
+
+    public RentalOrderBuilder addWetsuit(String wetsuit) {
+        this.wetsuit = wetsuit;
+        return this;
+    }
+
+    public RentalOrderBuilder addLeash(String leash) {
+        this.leash = leash;
+        return this;
+    }
+
+    public RentalOrderBuilder addFins(String fins) {
+        this.fins = fins;
+        return this;
+    }
+
+    public RentalOrderBuilder addRoofRack() {
+        this.roofRack = true;
+        return this;
+    }
+
+    public RentalOrderBuilder addInsurance() {
+        this.insurance = true;
+        return this;
+    }
 
     public RentalOrder build() {
         if (board == null && wetsuit == null) {
@@ -45,12 +68,12 @@ public final class RentalOrderBuilder {
             throw new IllegalStateException("Equipment descriptions must not be blank");
         }
         double base = 0;
-        if (board != null)   base += BOARD;
+        if (board != null) base += BOARD;
         if (wetsuit != null) base += WETSUIT;
-        if (leash != null)   base += LEASH;
-        if (fins != null)    base += FINS;
-        if (roofRack)        base += ROOF_RACK;
-        if (insurance)       base += INSURANCE;
+        if (leash != null) base += LEASH;
+        if (fins != null) base += FINS;
+        if (roofRack) base += ROOF_RACK;
+        if (insurance) base += INSURANCE;
         double total = pricing.apply(base);
         if (!Double.isFinite(total) || total < 0) {
             throw new IllegalStateException("Rental price must be finite and non-negative");

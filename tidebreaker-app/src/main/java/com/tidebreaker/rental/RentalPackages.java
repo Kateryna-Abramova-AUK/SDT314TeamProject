@@ -5,7 +5,8 @@ import com.tidebreaker.gear.SkillLevel;
 import com.tidebreaker.inventory.EquipmentInventory;
 
 public final class RentalPackages {
-    private RentalPackages() { }
+    private RentalPackages() {
+    }
 
     public static RentalOrderBuilder fromKit(String customer, PricingTier tier, GearKit kit, String board) {
         RentalOrderBuilder order = new RentalOrderBuilder(customer, tier)

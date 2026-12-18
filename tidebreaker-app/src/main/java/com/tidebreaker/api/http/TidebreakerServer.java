@@ -5,6 +5,7 @@ import com.sun.net.httpserver.BasicAuthenticator;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.tidebreaker.api.SurfSchoolService;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -14,29 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 
-/**
- * Server entry point: restores the school's saved state, then serves the frontend and the JSON API
- * on http://localhost:8080/. The console demonstration (TidebreakerApp) is a separate entry point.
- *
- * <pre>
- * Options:
- *   --port N          port to listen on (default 8080, or the PORT environment variable; 0 picks a free port)
- *   --data DIR        runtime data folder (default: data/runtime next to the frontend folder)
- *   --frontend DIR    folder with the web pages (default: ./frontend or ../frontend)
- *   --reset-data      discard saved bookings and rentals and start again from the seed catalogue
- * </pre>
- *
- * <p>Without a PORT environment variable the server only accepts connections from this computer.
- * A hosting platform such as Railway sets PORT, and then the server listens on all network interfaces.
- *
- * <p>When TIDEBREAKER_DEMO_PASSWORD is set, every page and API call asks for that shared password
- * (HTTP Basic authentication, any user name). When it is absent or blank, access is open, locally and hosted.
- * GET /health always answers without a password, for the platform's health check; it reveals no data.
- */
 public final class TidebreakerServer {
     static final String PASSWORD_VARIABLE = "TIDEBREAKER_DEMO_PASSWORD";
 
-    private TidebreakerServer() { }
+    private TidebreakerServer() {
+    }
 
     public static void main(String[] args) {
         String portVariable = System.getenv("PORT");
@@ -86,14 +69,13 @@ public final class TidebreakerServer {
                 api.setAuthenticator(demoPassword);
                 pages.setAuthenticator(demoPassword);
             }
-            server.setExecutor(null);       // one request at a time: no interleaved changes to the school
+            server.setExecutor(null);
             server.start();
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 server.stop(0);
                 try {
                     school.close();
                 } catch (IOException ignored) {
-                    // the process is ending; the lock is released by the operating system
                 }
             }));
             System.out.println((reset ? "Local data reset to the seed catalogue. " : "")
@@ -116,7 +98,6 @@ public final class TidebreakerServer {
         return args[index];
     }
 
-    /** Accepts any user name with the shared password; the comparison takes the same time for every guess. */
     private static Authenticator demoPassword(String password) {
         byte[] expected = password.getBytes(StandardCharsets.UTF_8);
         return new BasicAuthenticator("Tidebreaker demo", StandardCharsets.UTF_8) {
@@ -127,7 +108,6 @@ public final class TidebreakerServer {
         };
     }
 
-    /** Health check for the hosting platform: no password, no data. */
     private static void health(HttpExchange exchange) throws IOException {
         byte[] body = "{\"status\":\"ok\"}".getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
@@ -143,7 +123,6 @@ public final class TidebreakerServer {
             int port = Integer.parseInt(text);
             if (port >= 0 && port <= 65535) return port;
         } catch (NumberFormatException ignored) {
-            // reported below
         }
         throw new IllegalArgumentException(source + " must be a port number from 0 to 65535, not \"" + text + "\"");
     }

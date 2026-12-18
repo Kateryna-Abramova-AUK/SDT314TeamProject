@@ -8,7 +8,8 @@ import com.tidebreaker.gear.SkillLevel;
 public final class BoardModelCatalog {
     private static final Map<String, BoardModel> MODELS = new HashMap<>();
 
-    private BoardModelCatalog() { }
+    private BoardModelCatalog() {
+    }
 
     public static synchronized BoardModel model(String name, double lengthFt, int volumeLiters,
                                                 String construction, SkillLevel level) {
@@ -25,5 +26,7 @@ public final class BoardModelCatalog {
         return existing;
     }
 
-    public static synchronized int modelCount() { return MODELS.size(); }
+    public static synchronized int modelCount() {
+        return MODELS.size();
+    }
 }

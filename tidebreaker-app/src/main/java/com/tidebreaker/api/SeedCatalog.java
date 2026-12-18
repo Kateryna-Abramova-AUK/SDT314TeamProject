@@ -7,6 +7,7 @@ import com.tidebreaker.gear.SkillLevel;
 import com.tidebreaker.inventory.BoardModel;
 import com.tidebreaker.inventory.BoardModelCatalog;
 import com.tidebreaker.rental.PricingTier;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -17,6 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+
 import static com.tidebreaker.persistence.LocalStore.JSON;
 
 public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, List<Lesson> lessons,
@@ -24,30 +26,55 @@ public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, Lis
                           RentalOptions rentalOptions, List<Activity> activities, List<Package> packages,
                           List<Extra> extras, List<Event> events) {
     public record Beach(String id, String name, String station, double waveFeet, double windKnots) {
-        String observation() { return observation(waveFeet, windKnots); }
+        String observation() {
+            return observation(waveFeet, windKnots);
+        }
 
         static String observation(double feet, double knots) {
             return "WVHT=" + feet + "ft;WSPD=" + knots + "kt";
         }
     }
-    public record Instructor(String id, String name, String certification, SkillLevel level) { }
-    public record Lesson(String id, String name, SkillLevel level, String description) { }
-    public record Slot(String id, String lessonId, String beachId, String instructorId, String dateTime, int capacity) { }
+
+    public record Instructor(String id, String name, String certification, SkillLevel level) {
+    }
+
+    public record Lesson(String id, String name, SkillLevel level, String description) {
+    }
+
+    public record Slot(String id, String lessonId, String beachId, String instructorId, String dateTime, int capacity) {
+    }
+
     public record Model(String id, String name, SkillLevel level, double lengthFt, int volumeLitres,
                         String material, String illustration) {
         public BoardModel boardModel() {
             return BoardModelCatalog.model(name, lengthFt, volumeLitres, material, level);
         }
     }
-    public record Board(String id, String modelId) { }
-    public record Rate(PricingTier id, String label) { }
-    public record RentalOptions(boolean insurance, boolean offPeak) { }
-    public record Activity(String id, String name, int hours, double price) { }
+
+    public record Board(String id, String modelId) {
+    }
+
+    public record Rate(PricingTier id, String label) {
+    }
+
+    public record RentalOptions(boolean insurance, boolean offPeak) {
+    }
+
+    public record Activity(String id, String name, int hours, double price) {
+    }
+
     public record Package(String id, String name, String description, String illustration,
-                          double discountPercent, List<String> includes) { }
-    public record Extra(String id, String name) { }
-    public record Score(String participant, double score) { }
-    public enum EventKind { COMPETITION, COMMUNITY }
+                          double discountPercent, List<String> includes) {
+    }
+
+    public record Extra(String id, String name) {
+    }
+
+    public record Score(String participant, double score) {
+    }
+
+    public enum EventKind {COMPETITION, COMMUNITY}
+
     public record Event(String id, String name, EventKind kind, String beachId, String date,
                         String description, String permit, int heats, List<String> judges,
                         List<String> sponsors, int volunteers, double prizePool, List<Score> results) {
@@ -72,7 +99,6 @@ public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, Lis
         }
     }
 
-    /** Adds newly released board models and their stock without replacing the saved catalogue. */
     SeedCatalog withNewFleetModels(SeedCatalog current) {
         Set<String> modelIds = new HashSet<>(models.stream().map(Model::id).toList());
         List<Model> additions = current.models().stream().filter(model -> !modelIds.contains(model.id())).toList();
@@ -105,7 +131,6 @@ public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, Lis
         validateReferences();
     }
 
-    /** Every reference must point at an existing entry, so the catalogue never stores the same data twice. */
     private void validateReferences() {
         Set<String> slotKeys = new HashSet<>();
         for (Slot slot : schedule) {
@@ -162,7 +187,8 @@ public record SeedCatalog(List<Beach> beaches, List<Instructor> instructors, Lis
         Set<String> ids = new HashSet<>();
         for (T entry : entries) {
             String id = idOf.apply(entry);
-            if (id == null || id.isBlank() || !ids.add(id)) throw new IllegalArgumentException("Invalid or duplicate ID " + id);
+            if (id == null || id.isBlank() || !ids.add(id))
+                throw new IllegalArgumentException("Invalid or duplicate ID " + id);
         }
     }
 }

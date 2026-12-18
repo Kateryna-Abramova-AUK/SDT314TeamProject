@@ -26,16 +26,37 @@ public final class LessonPlan implements Copyable<LessonPlan> {
         this.safetyChecks.addAll(source.safetyChecks);
     }
 
-    @Override public LessonPlan copy() { return new LessonPlan(this); }
+    @Override
+    public LessonPlan copy() {
+        return new LessonPlan(this);
+    }
 
-    public LessonPlan title(String title)           { this.title = title; return this; }
-    public LessonPlan instructor(String instructor) { this.instructor = instructor; return this; }
-    public LessonPlan addDrill(String drill)        { this.drills.add(drill); return this; }
-    public LessonPlan addSafetyCheck(String check)  { this.safetyChecks.add(check); return this; }
+    public LessonPlan title(String title) {
+        this.title = title;
+        return this;
+    }
 
-    public String instructor() { return instructor; }
+    public LessonPlan instructor(String instructor) {
+        this.instructor = instructor;
+        return this;
+    }
 
-    @Override public String toString() {
+    public LessonPlan addDrill(String drill) {
+        this.drills.add(drill);
+        return this;
+    }
+
+    public LessonPlan addSafetyCheck(String check) {
+        this.safetyChecks.add(check);
+        return this;
+    }
+
+    public String instructor() {
+        return instructor;
+    }
+
+    @Override
+    public String toString() {
         return title + " (" + skillLevel + ", " + sessions + " sessions, instructor: " + instructor + ")\n"
                 + "  drills: " + drills + "\n"
                 + "  safety checks: " + safetyChecks;

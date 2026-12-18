@@ -19,7 +19,9 @@ public final class BoardModel {
         this.level = level;
     }
 
-    public SkillLevel level()  { return level; }
+    public SkillLevel level() {
+        return level;
+    }
 
     boolean hasSpec(double lengthFt, int volumeLiters, String construction, SkillLevel level) {
         return this.lengthFt == lengthFt && this.volumeLiters == volumeLiters

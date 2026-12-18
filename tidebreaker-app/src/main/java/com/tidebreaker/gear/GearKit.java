@@ -13,6 +13,11 @@ public final class GearKit {
         return new GearKit(level.gearFactory());
     }
 
-    public Wetsuit wetsuit()  { return wetsuit; }
-    public Leash leash()      { return leash; }
+    public Wetsuit wetsuit() {
+        return wetsuit;
+    }
+
+    public Leash leash() {
+        return leash;
+    }
 }

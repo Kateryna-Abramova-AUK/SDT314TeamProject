@@ -133,10 +133,10 @@ public final class TidebreakerApp {
         DeliveryChannel sms = new SmsChannel();
         DeliveryChannel email = new EmailChannel();
         DeliveryChannel push = new AppPushChannel();
-        Contact anna  = new Contact("Anna",  "anna@example.com",  "+1 555 0101", sms);
-        Contact maya  = new Contact("Maya",  "maya@example.com",  "+1 555 0102", email);
+        Contact anna = new Contact("Anna", "anna@example.com", "+1 555 0101", sms);
+        Contact maya = new Contact("Maya", "maya@example.com", "+1 555 0102", email);
         Contact jonas = new Contact("Jonas", "jonas@example.com", "+1 555 0103", push);
-        Contact ben   = new Contact("Ben",   "ben@example.com",   "+1 555 0104", push);
+        Contact ben = new Contact("Ben", "ben@example.com", "+1 555 0104", push);
 
         client.openSlot(BEGINNER_LESSON, SAT_MORNING, 2);
         client.openSlot(ADVANCED_COACHING, SAT_MORNING, 4);
@@ -201,9 +201,9 @@ public final class TidebreakerApp {
         }
         System.out.println();
         EventDesk.run(summerOpen.name(), new CompetitionKitFactory(),
-                new String[] {"Jonas", "Maya", "Leo"}, new double[] {8.5, 9.1, 7.2});
+                new String[]{"Jonas", "Maya", "Leo"}, new double[]{8.5, 9.1, 7.2});
         EventDesk.run("Beach Clean-Up", new CommunityKitFactory(),
-                new String[] {"Ben", "Anna"}, new double[] {2.5, 3.0});
+                new String[]{"Ben", "Anna"}, new double[]{2.5, 3.0});
 
         section("Midday weather check");
         forecastClient.publishObservation("NB-042", "WVHT=5.5ft;WSPD=16kt");
@@ -223,8 +223,8 @@ public final class TidebreakerApp {
         BookingSystem.getInstance().removeObserver(bookingActivity);
         bookingActivity.entries().forEach(event -> System.out.println(
                 event.type().name().toLowerCase(Locale.ROOT).replace('_', ' ') + " - " + event.service()
-                + " @ " + event.slot()
-                + (event.bookingId() == null ? "" : " for " + event.customer() + " [" + event.bookingId() + "]")));
+                        + " @ " + event.slot()
+                        + (event.bookingId() == null ? "" : " for " + event.customer() + " [" + event.bookingId() + "]")));
     }
 
     static void subscribeWeatherReview(EventBus eventBus, String beach, FrontDesk frontDesk) {
@@ -261,5 +261,6 @@ public final class TidebreakerApp {
         System.out.println("##### " + title + " #####");
     }
 
-    private TidebreakerApp() { }
+    private TidebreakerApp() {
+    }
 }

@@ -22,9 +22,13 @@ public final class CourseBundle implements CourseItem {
         return this;
     }
 
-    @Override public String name() { return name; }
+    @Override
+    public String name() {
+        return name;
+    }
 
-    @Override public double price() {
+    @Override
+    public double price() {
         double sum = 0;
         for (CourseItem item : items) {
             sum += item.price();
@@ -32,7 +36,8 @@ public final class CourseBundle implements CourseItem {
         return sum * (1 - discountPercent / 100);
     }
 
-    @Override public int hours() {
+    @Override
+    public int hours() {
         int sum = 0;
         for (CourseItem item : items) {
             sum += item.hours();
@@ -40,7 +45,8 @@ public final class CourseBundle implements CourseItem {
         return sum;
     }
 
-    @Override public String outline(String indent) {
+    @Override
+    public String outline(String indent) {
         StringBuilder sb = new StringBuilder(String.format(Locale.US,
                 "%s+ %s (%d h, %.0f%% off) $%.2f%n", indent, name, hours(), discountPercent, price()));
         for (CourseItem item : items) {

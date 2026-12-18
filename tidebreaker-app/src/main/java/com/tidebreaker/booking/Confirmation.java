@@ -8,7 +8,8 @@ public record Confirmation(String id, String customer, String service, String sl
         return Map.of("name", customer, "service", service, "slot", slot);
     }
 
-    @Override public String toString() {
+    @Override
+    public String toString() {
         return "Confirmation[" + id + ": " + customer + ", " + service + " @ " + slot + "]";
     }
 }

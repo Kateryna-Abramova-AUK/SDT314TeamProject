@@ -8,7 +8,18 @@ public final class PrivateCoaching extends CourseExtra {
         this.sessions = sessions;
     }
 
-    @Override protected String extraName()  { return sessions + " x 1-on-1 coaching"; }
-    @Override protected double extraPrice() { return 60.0 * sessions; }
-    @Override protected int extraHours()    { return sessions; }
+    @Override
+    protected String extraName() {
+        return sessions + " x 1-on-1 coaching";
+    }
+
+    @Override
+    protected double extraPrice() {
+        return 60.0 * sessions;
+    }
+
+    @Override
+    protected int extraHours() {
+        return sessions;
+    }
 }

@@ -15,18 +15,25 @@ public final class EquipmentInventory {
         EquipmentStatus status = EquipmentStatus.AVAILABLE;
         Checkout checkout;
 
-        Board(BoardModel model) { this.model = model; }
+        Board(BoardModel model) {
+            this.model = model;
+        }
     }
 
     public static final class Checkout {
         private final String boardId;
 
-        private Checkout(String boardId) { this.boardId = boardId; }
+        private Checkout(String boardId) {
+            this.boardId = boardId;
+        }
 
-        public String boardId() { return boardId; }
+        public String boardId() {
+            return boardId;
+        }
     }
 
-    EquipmentInventory() { }
+    EquipmentInventory() {
+    }
 
     public static EquipmentInventory getInstance() {
         if (instance == null) {
@@ -92,5 +99,7 @@ public final class EquipmentInventory {
         return board == null ? boardId : board.model.describe(boardId);
     }
 
-    public synchronized int boardCount() { return boards.size(); }
+    public synchronized int boardCount() {
+        return boards.size();
+    }
 }

@@ -15,6 +15,13 @@ public final class BookingNotice extends Notification {
                 .addLine("Booking reference: " + confirmation.id());
     }
 
-    @Override protected String subject() { return template.renderSubject(confirmation.messageValues()); }
-    @Override protected String body()    { return template.renderBody(confirmation.messageValues()); }
+    @Override
+    protected String subject() {
+        return template.renderSubject(confirmation.messageValues());
+    }
+
+    @Override
+    protected String body() {
+        return template.renderBody(confirmation.messageValues());
+    }
 }

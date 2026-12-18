@@ -11,6 +11,7 @@ import com.sun.net.httpserver.HttpHandler;
 import com.tidebreaker.api.ApiException;
 import com.tidebreaker.api.SurfSchoolService;
 import com.tidebreaker.booking.BookingConflictException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,13 +20,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
-/** Translates HTTP requests under /api/ into calls on the surf school, and results or errors into JSON. */
 final class ApiHandler implements HttpHandler {
     private static final System.Logger LOG = System.getLogger(ApiHandler.class.getName());
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
     private static final int MAX_BODY_BYTES = 16 * 1024;
 
-    private record Response(int status, Object body) { }
+    private record Response(int status, Object body) {
+    }
 
     private final SurfSchoolService school;
 
@@ -53,10 +54,6 @@ final class ApiHandler implements HttpHandler {
         if (school.savingFailed()) stopProcess();
     }
 
-    /**
-     * Ends the process with exit code 1 so the hosting platform restarts it from the last saved state.
-     * It runs on its own thread because the shutdown hook waits for this request thread to finish.
-     */
     private static void stopProcess() {
         Thread exit = new Thread(() -> System.exit(1), "tidebreaker-stop-after-save-failure");
         exit.start();
@@ -116,10 +113,6 @@ final class ApiHandler implements HttpHandler {
         return query;
     }
 
-    /**
-     * Reads a JSON object body. Requiring the JSON content type also keeps other websites from posting to
-     * this local server: a browser only sends that header cross-origin after a preflight we never approve.
-     */
     private static JsonObject body(HttpExchange exchange) throws IOException {
         String type = exchange.getRequestHeaders().getFirst("Content-Type");
         if (type == null || !type.toLowerCase().startsWith("application/json")) {

@@ -17,8 +17,11 @@ import com.tidebreaker.weather.ConditionsService;
 
 public final class BookingSystem {
     private static final System.Logger LOG = System.getLogger(BookingSystem.class.getName());
-    private record Slot(String service, String time) { }
-    private enum Status { ACTIVE, CANCELLED, COMPLETED }
+
+    private record Slot(String service, String time) {
+    }
+
+    private enum Status {ACTIVE, CANCELLED, COMPLETED}
 
     private static final class Availability {
         final boolean lesson;
@@ -31,7 +34,8 @@ public final class BookingSystem {
     }
 
     public record Lesson(Confirmation confirmation, String beach, Contact customer, SkillLevel level,
-                         String boardId, RentalOrder rentalOrder) { }
+                         String boardId, RentalOrder rentalOrder) {
+    }
 
     private static final class Booking {
         final Confirmation confirmation;
@@ -60,7 +64,9 @@ public final class BookingSystem {
         private static final BookingSystem INSTANCE = new BookingSystem(EquipmentInventory.getInstance());
     }
 
-    public static BookingSystem getInstance() { return Holder.INSTANCE; }
+    public static BookingSystem getInstance() {
+        return Holder.INSTANCE;
+    }
 
     public synchronized int remainingPlaces(String service, String time) {
         Availability availability = slots.get(slot(service, time));
@@ -105,7 +111,7 @@ public final class BookingSystem {
     }
 
     public synchronized Lesson bookLesson(Contact customer, SkillLevel level, String serviceType, String timeSlot,
-                                         String beach, ConditionsService conditions) {
+                                          String beach, ConditionsService conditions) {
         return bookLessonWithPolicy(customer, level, serviceType, timeSlot, beach, Objects.requireNonNull(conditions));
     }
 

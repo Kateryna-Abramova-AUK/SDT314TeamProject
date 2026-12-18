@@ -1,7 +1,8 @@
 package com.tidebreaker.events;
 
 public final class EventDesk {
-    private EventDesk() { }
+    private EventDesk() {
+    }
 
     public static void run(String title, EventKitFactory kit, String[] people, double[] values) {
         if (people.length != values.length) {

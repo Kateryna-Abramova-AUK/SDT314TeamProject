@@ -16,9 +16,13 @@ public final class MessageTemplate implements Cloneable {
         this.signOff = signOff;
     }
 
-    public MessageTemplate addLine(String line) { this.lines.add(line); return this; }
+    public MessageTemplate addLine(String line) {
+        this.lines.add(line);
+        return this;
+    }
 
-    @Override public MessageTemplate clone() {
+    @Override
+    public MessageTemplate clone() {
         try {
             MessageTemplate copy = (MessageTemplate) super.clone();
             copy.lines = new ArrayList<>(this.lines);

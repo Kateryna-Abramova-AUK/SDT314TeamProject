@@ -21,18 +21,27 @@ public final class RentalOrder {
         this.total = total;
     }
 
-    public String customer() { return customer; }
-    public String board()    { return board; }
-    public double total()    { return total; }
+    public String customer() {
+        return customer;
+    }
 
-    @Override public String toString() {
+    public String board() {
+        return board;
+    }
+
+    public double total() {
+        return total;
+    }
+
+    @Override
+    public String toString() {
         StringBuilder sb = new StringBuilder("Rental for " + customer + " (" + tier + ")\n");
-        if (board != null)   sb.append("  board:   ").append(board).append('\n');
+        if (board != null) sb.append("  board:   ").append(board).append('\n');
         if (wetsuit != null) sb.append("  wetsuit: ").append(wetsuit).append('\n');
-        if (leash != null)   sb.append("  leash:   ").append(leash).append('\n');
-        if (fins != null)    sb.append("  fins:    ").append(fins).append('\n');
-        if (roofRack)        sb.append("  roof rack\n");
-        if (insurance)       sb.append("  insurance add-on\n");
+        if (leash != null) sb.append("  leash:   ").append(leash).append('\n');
+        if (fins != null) sb.append("  fins:    ").append(fins).append('\n');
+        if (roofRack) sb.append("  roof rack\n");
+        if (insurance) sb.append("  insurance add-on\n");
         return sb.append("  total: $").append(String.format(Locale.US, "%.2f", total)).toString();
     }
 }

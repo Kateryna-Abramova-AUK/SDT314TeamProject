@@ -6,9 +6,20 @@ import java.util.TreeMap;
 public final class CommunityKitFactory implements EventKitFactory {
     private final Map<String, Double> hours = new TreeMap<>();
 
-    @Override public RegistrationForm createRegistrationForm() { return new SignUpSheet(); }
-    @Override public ScoringSystem createScoringSystem()       { return new ParticipationLog(hours); }
-    @Override public ResultsBoard createResultsBoard()         { return new ThankYouBoard(hours); }
+    @Override
+    public RegistrationForm createRegistrationForm() {
+        return new SignUpSheet();
+    }
+
+    @Override
+    public ScoringSystem createScoringSystem() {
+        return new ParticipationLog(hours);
+    }
+
+    @Override
+    public ResultsBoard createResultsBoard() {
+        return new ThankYouBoard(hours);
+    }
 
     private static final class SignUpSheet implements RegistrationForm {
         public void register(String participant) {
@@ -18,7 +29,11 @@ public final class CommunityKitFactory implements EventKitFactory {
 
     private static final class ParticipationLog implements ScoringSystem {
         private final Map<String, Double> hours;
-        ParticipationLog(Map<String, Double> hours) { this.hours = hours; }
+
+        ParticipationLog(Map<String, Double> hours) {
+            this.hours = hours;
+        }
+
         public void record(String participant, double volunteerHours) {
             hours.merge(participant, volunteerHours, Double::sum);
         }
@@ -26,7 +41,11 @@ public final class CommunityKitFactory implements EventKitFactory {
 
     private static final class ThankYouBoard implements ResultsBoard {
         private final Map<String, Double> hours;
-        ThankYouBoard(Map<String, Double> hours) { this.hours = hours; }
+
+        ThankYouBoard(Map<String, Double> hours) {
+            this.hours = hours;
+        }
+
         public void publish() {
             System.out.println("[Community] Thank-you board (no ranking):");
             hours.forEach((name, volunteerHours) ->

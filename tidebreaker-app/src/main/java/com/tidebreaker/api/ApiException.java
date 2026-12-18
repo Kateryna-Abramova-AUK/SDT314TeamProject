@@ -1,6 +1,5 @@
 package com.tidebreaker.api;
 
-/** A rejected request, with the HTTP status that best describes why. */
 public final class ApiException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
@@ -11,13 +10,22 @@ public final class ApiException extends RuntimeException {
         this.status = status;
     }
 
-    public int status() { return status; }
+    public int status() {
+        return status;
+    }
 
-    static ApiException badRequest(String message) { return new ApiException(400, message); }
-    static ApiException notFound(String message)   { return new ApiException(404, message); }
-    static ApiException conflict(String message)   { return new ApiException(409, message); }
+    static ApiException badRequest(String message) {
+        return new ApiException(400, message);
+    }
 
-    /** A change could not be saved; the server is stopping so it can restart from the last saved state. */
+    static ApiException notFound(String message) {
+        return new ApiException(404, message);
+    }
+
+    static ApiException conflict(String message) {
+        return new ApiException(409, message);
+    }
+
     public static ApiException restarting() {
         return new ApiException(503, "The school system could not save the latest change and is restarting."
                 + " Please try again in a moment.");

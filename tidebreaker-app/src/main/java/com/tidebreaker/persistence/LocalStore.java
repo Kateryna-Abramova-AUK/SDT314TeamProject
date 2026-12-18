@@ -23,7 +23,9 @@ import com.tidebreaker.api.SeedCatalog;
 public final class LocalStore implements AutoCloseable {
     public static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).setPrettyPrinting().create();
 
-    public record Operation(String kind, String id, String at, JsonObject input) { }
+    public record Operation(String kind, String id, String at, JsonObject input) {
+    }
+
     public record State(int version, SeedCatalog seed, List<Operation> operations) {
         public State(SeedCatalog seed, List<Operation> operations) {
             this(1, seed, List.copyOf(operations));
@@ -80,7 +82,8 @@ public final class LocalStore implements AutoCloseable {
         }
     }
 
-    @Override public void close() throws IOException {
+    @Override
+    public void close() throws IOException {
         try {
             lock.release();
         } finally {

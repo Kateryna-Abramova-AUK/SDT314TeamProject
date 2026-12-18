@@ -35,6 +35,7 @@ import com.tidebreaker.weather.CachedConditions;
 import com.tidebreaker.weather.MarineForecastConditions;
 import com.tidebreaker.weather.SurfReport;
 import com.tidebreaker.weather.marineapi.MarineForecastClient;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -50,21 +51,11 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
-/**
- * The local surf school behind the HTTP API. It owns no business rules of its own: bookings go through
- * {@link FrontDesk} and the shared {@link BookingSystem}, rentals through {@link RentalPackages} and the
- * shared {@link EquipmentInventory}, prices through the rental builder and the course composite/decorators,
- * and weather through the marine adapter, its caching proxy and the event bus.
- *
- * <p>Persistence is a journal. Every successful state change is saved as the request that caused it.
- * On startup the journal is replayed through the same workflows, which restores booking IDs, remaining
- * places, checked-out boards and weather cancellations under the same validation rules.
- */
+
 public final class SurfSchoolService implements AutoCloseable {
     public static final String CONDITIONS_SOURCE =
             "Local demonstration conditions from the simulated marine provider, not live weather data.";
 
-    /** The journal is rewritten on every change and replayed on startup, so a public demo keeps it bounded. */
     public static final int MAX_SAVED_CHANGES = 2000;
 
     private static final System.Logger LOG = System.getLogger(SurfSchoolService.class.getName());
@@ -80,49 +71,87 @@ public final class SurfSchoolService implements AutoCloseable {
     private static final String REGISTER_EVENT = "REGISTER_EVENT";
     private static final String UPDATE_CONDITIONS = "UPDATE_CONDITIONS";
 
-    // ------------------------------------------------------------------ views returned to the API
 
     public record SlotView(String id, String dateTime, String beachId, String beach, String instructor,
-                           int capacity, int remaining, boolean conditionsOk) { }
-    public record LessonView(String id, String name, SkillLevel level, String description, List<SlotView> slots) { }
+                           int capacity, int remaining, boolean conditionsOk) {
+    }
+
+    public record LessonView(String id, String name, SkillLevel level, String description, List<SlotView> slots) {
+    }
+
     public record ModelView(String id, String name, SkillLevel level, double lengthFt, int volumeLitres,
-                            String material, String illustration, int boards, int available) { }
-    public record RateView(PricingTier id, String label) { }
-    public record RentalOptionsView(boolean insurance, boolean offPeak, int offPeakDiscountPercent) { }
-    public record EquipmentView(List<ModelView> models, List<RateView> rates, RentalOptionsView options) { }
-    public record QuoteView(double total, List<String> lines) { }
+                            String material, String illustration, int boards, int available) {
+    }
+
+    public record RateView(PricingTier id, String label) {
+    }
+
+    public record RentalOptionsView(boolean insurance, boolean offPeak, int offPeakDiscountPercent) {
+    }
+
+    public record EquipmentView(List<ModelView> models, List<RateView> rates, RentalOptionsView options) {
+    }
+
+    public record QuoteView(double total, List<String> lines) {
+    }
+
     public record PackageView(String id, String name, String description, String illustration,
                               double discountPercent, double price, int hours, List<String> includes,
-                              List<String> outline) { }
-    public record PackagesView(List<PackageView> packages, List<SeedCatalog.Extra> extras) { }
-    public record PackageQuoteView(String name, double price, int hours, List<String> outline) { }
+                              List<String> outline) {
+    }
+
+    public record PackagesView(List<PackageView> packages, List<SeedCatalog.Extra> extras) {
+    }
+
+    public record PackageQuoteView(String name, double price, int hours, List<String> outline) {
+    }
+
     public record PackagePurchaseView(String id, String packageId, String packageName, String customer,
-                                      PackageQuoteView quote, String purchasedAt) { }
+                                      PackageQuoteView quote, String purchasedAt) {
+    }
+
     public record EventView(String id, String name, SeedCatalog.EventKind kind, String beach, String date,
                             String description, String permit, Integer heats, List<String> judges,
                             List<String> sponsors, Integer volunteers, Double prizePool,
-                            int registrations, boolean hasResults) { }
-    public record Standing(int rank, String participant, double score) { }
-    public record ResultsView(String eventId, String event, List<Standing> standings) { }
+                            int registrations, boolean hasResults) {
+    }
+
+    public record Standing(int rank, String participant, double score) {
+    }
+
+    public record ResultsView(String eventId, String event, List<Standing> standings) {
+    }
+
     public record BeachConditions(String id, String name, double waveHeightMeters, double windKmh,
-                                  boolean safeForBeginners, boolean safeForAdvanced) { }
-    public record ConditionsView(String source, List<BeachConditions> beaches) { }
-    public record ConditionsUpdate(BeachConditions conditions, List<String> cancelledBookings) { }
+                                  boolean safeForBeginners, boolean safeForAdvanced) {
+    }
+
+    public record ConditionsView(String source, List<BeachConditions> beaches) {
+    }
+
+    public record ConditionsUpdate(BeachConditions conditions, List<String> cancelledBookings) {
+    }
+
     public record LessonBookingView(String id, String lessonId, String lesson, SkillLevel level, String slotId,
                                     String dateTime, String beach, String instructor, String customer,
                                     String channel, String boardId, String board, double kitTotal,
-                                    String status, String statusNote, String bookedAt, boolean conditionsOk) { }
+                                    String status, String statusNote, String bookedAt, boolean conditionsOk) {
+    }
+
     public record RentalView(String id, String modelId, String model, String boardId, PricingTier tier,
                              String period, boolean insurance, boolean wetsuitAndLeash, boolean offPeak,
                              String customer, double total, List<String> lines, String status,
-                             String rentedAt, String returnedAt) { }
+                             String rentedAt, String returnedAt) {
+    }
+
     public record RegistrationView(String id, String eventId, String event, String date, String participant,
-                                   String registeredAt) { }
+                                   String registeredAt) {
+    }
+
     public record BookingsView(List<LessonBookingView> lessons, List<RentalView> rentals,
                                List<RegistrationView> registrations, List<PackagePurchaseView> packagePurchases,
-                               List<OutboxChannel.Notice> notices) { }
-
-    // ------------------------------------------------------------------ runtime records
+                               List<OutboxChannel.Notice> notices) {
+    }
 
     private static final class LessonRecord {
         final SeedCatalog.Slot slot;
@@ -167,16 +196,16 @@ public final class SurfSchoolService implements AutoCloseable {
         }
     }
 
-    private record EventRecord(SeedCatalog.Event event, EventKitFactory kit, RegistrationForm form) { }
+    private record EventRecord(SeedCatalog.Event event, EventKitFactory kit, RegistrationForm form) {
+    }
 
-    private record Done<T>(String id, T view) { }
+    private record Done<T>(String id, T view) {
+    }
 
     @FunctionalInterface
     private interface Action<T> {
         Done<T> run(JsonObject input, String at);
     }
-
-    // ------------------------------------------------------------------ state
 
     private final SeedCatalog seed;
     private final LocalStore store;
@@ -204,11 +233,7 @@ public final class SurfSchoolService implements AutoCloseable {
     private FrontDesk.WeatherReview lastReview;
     private boolean savingFailed;
 
-    /**
-     * Opens the school from its saved state, or from the seed catalogue on first launch or after a reset.
-     * Only one school can be open per process because it runs on the shared BookingSystem and
-     * EquipmentInventory singletons.
-     */
+
     public static SurfSchoolService open(Path dataDirectory, boolean reset) throws IOException {
         if (!OPENED.compareAndSet(false, true)) {
             throw new IllegalStateException("The school is already open in this process");
@@ -283,8 +308,6 @@ public final class SurfSchoolService implements AutoCloseable {
         }
     }
 
-    // ------------------------------------------------------------------ catalogue reads
-
     public synchronized List<LessonView> lessons() {
         List<LessonView> result = new ArrayList<>();
         for (SeedCatalog.Lesson lesson : seed.lessons()) {
@@ -316,7 +339,6 @@ public final class SurfSchoolService implements AutoCloseable {
                 OffPeakRentalPricing.DISCOUNT_PERCENT));
     }
 
-    /** Prices a rental with the same builder and strategy as a real rental, without checking out a board. */
     public synchronized QuoteView rentalQuote(JsonObject input) {
         SeedCatalog.Model model = modelFrom(input);
         PricingTier tier = tierFrom(input);
@@ -340,7 +362,6 @@ public final class SurfSchoolService implements AutoCloseable {
         return new PackagesView(result, seed.extras());
     }
 
-    /** Prices a package with optional extras using the course composite and its decorators. */
     public synchronized PackageQuoteView packageQuote(String packageId, JsonObject input) {
         SeedCatalog.Package item = findOr404(seed.packages(), SeedCatalog.Package::id, packageId, "package");
         return packageQuote(item, input);
@@ -397,7 +418,6 @@ public final class SurfSchoolService implements AutoCloseable {
                 List.copyOf(packagePurchases), notices);
     }
 
-    // ------------------------------------------------------------------ state-changing operations
 
     public LessonBookingView bookLesson(JsonObject input) {
         return perform(BOOK_LESSON, input, this::doBookLesson);
@@ -548,15 +568,11 @@ public final class SurfSchoolService implements AutoCloseable {
         return new Done<>(beach.id(), new ConditionsUpdate(conditionsAt(beach), cancelled));
     }
 
-    /**
-     * True once a change could not be saved. The school in memory then holds that unsaved change, so it must
-     * not answer any more requests: the server stops and a restart restores the last saved state.
-     */
+
     public synchronized boolean savingFailed() {
         return savingFailed;
     }
 
-    /** Runs one operation; only if it succeeds is it added to the journal and saved. */
     private synchronized <T> T perform(String kind, JsonObject input, Action<T> action) {
         if (savingFailed) throw ApiException.restarting();
         if (journal.size() >= MAX_SAVED_CHANGES) {
@@ -614,8 +630,6 @@ public final class SurfSchoolService implements AutoCloseable {
         store.close();
     }
 
-    // ------------------------------------------------------------------ observer of the booking calendar
-
     private void bookingChanged(BookingEvent event) {
         LessonRecord record = event.bookingId() == null ? null : lessonBookings.get(event.bookingId());
         if (record == null) return;
@@ -627,16 +641,16 @@ public final class SurfSchoolService implements AutoCloseable {
                         + " surfers. A weather notice was sent.";
             }
             case COMPLETED -> record.status = "COMPLETED";
-            default -> { }
+            default -> {
+            }
         }
     }
-
-    // ------------------------------------------------------------------ helpers
 
     private RentalOrderBuilder rentalOrder(String customer, SeedCatalog.Model model, PricingTier tier,
                                            boolean insurance, boolean kit, boolean offPeak) {
         if (insurance && !seed.rentalOptions().insurance()) throw ApiException.badRequest("Insurance is not offered");
-        if (offPeak && !seed.rentalOptions().offPeak()) throw ApiException.badRequest("Off-peak pricing is not offered");
+        if (offPeak && !seed.rentalOptions().offPeak())
+            throw ApiException.badRequest("Off-peak pricing is not offered");
         RentalOrderBuilder order = kit
                 ? RentalPackages.fromKit(customer, tier, GearKit.forLevel(model.level()), null)
                 : new RentalOrderBuilder(customer, tier);
@@ -691,9 +705,18 @@ public final class SurfSchoolService implements AutoCloseable {
                 lines(order.toString()), record.status, record.rentedAt, record.returnedAt);
     }
 
-    private SeedCatalog.Lesson lesson(String id) { return SeedCatalog.find(seed.lessons(), SeedCatalog.Lesson::id, id); }
-    private SeedCatalog.Beach beach(String id) { return SeedCatalog.find(seed.beaches(), SeedCatalog.Beach::id, id); }
-    private SeedCatalog.Model model(String id) { return SeedCatalog.find(seed.models(), SeedCatalog.Model::id, id); }
+    private SeedCatalog.Lesson lesson(String id) {
+        return SeedCatalog.find(seed.lessons(), SeedCatalog.Lesson::id, id);
+    }
+
+    private SeedCatalog.Beach beach(String id) {
+        return SeedCatalog.find(seed.beaches(), SeedCatalog.Beach::id, id);
+    }
+
+    private SeedCatalog.Model model(String id) {
+        return SeedCatalog.find(seed.models(), SeedCatalog.Model::id, id);
+    }
+
     private SeedCatalog.Instructor instructor(String id) {
         return SeedCatalog.find(seed.instructors(), SeedCatalog.Instructor::id, id);
     }

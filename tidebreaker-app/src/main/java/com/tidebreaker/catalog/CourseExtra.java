@@ -10,14 +10,30 @@ public abstract class CourseExtra implements CourseItem {
     }
 
     protected abstract String extraName();
+
     protected abstract double extraPrice();
-    protected int extraHours() { return 0; }
 
-    @Override public String name()  { return course.name() + " + " + extraName(); }
-    @Override public double price() { return course.price() + extraPrice(); }
-    @Override public int hours()    { return course.hours() + extraHours(); }
+    protected int extraHours() {
+        return 0;
+    }
 
-    @Override public String outline(String indent) {
+    @Override
+    public String name() {
+        return course.name() + " + " + extraName();
+    }
+
+    @Override
+    public double price() {
+        return course.price() + extraPrice();
+    }
+
+    @Override
+    public int hours() {
+        return course.hours() + extraHours();
+    }
+
+    @Override
+    public String outline(String indent) {
         return course.outline(indent)
                 + String.format(Locale.US, "%s* extra: %s $%.2f%n", indent, extraName(), extraPrice());
     }

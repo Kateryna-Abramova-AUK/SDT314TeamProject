@@ -2,6 +2,7 @@ package com.tidebreaker.api.http;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -10,7 +11,6 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
 
-/** Serves the frontend/ folder, so the pages and the API share one origin and need no CORS setup. */
 final class StaticFiles implements HttpHandler {
     private static final Map<String, String> TYPES = Map.of(
             "html", "text/html; charset=utf-8",
@@ -41,8 +41,6 @@ final class StaticFiles implements HttpHandler {
             return;
         }
         exchange.getResponseHeaders().set("Content-Type", TYPES.get(extension));
-        // Pages, styles and scripts are checked on every load; fonts rarely change, so the browser keeps them for a
-        // week instead of downloading them again and redrawing the text on every page.
         exchange.getResponseHeaders().set("Cache-Control",
                 extension.equals("woff2") ? "public, max-age=604800" : "no-cache");
         if (method.equals("HEAD")) {

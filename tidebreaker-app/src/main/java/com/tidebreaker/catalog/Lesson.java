@@ -13,11 +13,23 @@ public final class Lesson implements CourseItem {
         this.price = price;
     }
 
-    @Override public String name()  { return name; }
-    @Override public double price() { return price; }
-    @Override public int hours()    { return hours; }
+    @Override
+    public String name() {
+        return name;
+    }
 
-    @Override public String outline(String indent) {
+    @Override
+    public double price() {
+        return price;
+    }
+
+    @Override
+    public int hours() {
+        return hours;
+    }
+
+    @Override
+    public String outline(String indent) {
         return String.format(Locale.US, "%s- %s (%d h) $%.2f%n", indent, name, hours, price);
     }
 }

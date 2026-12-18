@@ -9,9 +9,15 @@ public abstract class StaffMember {
         this.staffId = staffId;
     }
 
-    public String name()    { return name; }
+    public String name() {
+        return name;
+    }
 
-    public void clockIn() { System.out.println(name + " clocked in"); }
+    public void clockIn() {
+        System.out.println(name + " clocked in");
+    }
+
     public abstract String describe();
+
     public abstract void startShift();
 }

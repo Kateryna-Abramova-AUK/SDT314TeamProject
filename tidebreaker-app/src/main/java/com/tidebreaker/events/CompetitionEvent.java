@@ -30,9 +30,12 @@ public final class CompetitionEvent {
         return new Builder(name, date, location);
     }
 
-    public String name() { return name; }
+    public String name() {
+        return name;
+    }
 
-    @Override public String toString() {
+    @Override
+    public String toString() {
         return name + " on " + date + " at " + location + "\n"
                 + "  permit: " + permitNumber + ", heats: " + heats + "\n"
                 + "  judges: " + judges + "\n"
@@ -59,13 +62,40 @@ public final class CompetitionEvent {
             this.location = location;
         }
 
-        public Builder permit(String permitNumber)   { this.permitNumber = permitNumber; return this; }
-        public Builder heats(int heats)              { this.heats = heats; return this; }
-        public Builder addJudge(String judge)        { this.judges.add(judge); return this; }
-        public Builder addSponsor(String sponsor)    { this.sponsors.add(sponsor); return this; }
-        public Builder volunteers(int count)         { this.volunteersNeeded = count; return this; }
-        public Builder prizePool(double amount)      { this.prizePool = amount; return this; }
-        public Builder publicLeaderboard(boolean on) { this.publicLeaderboard = on; return this; }
+        public Builder permit(String permitNumber) {
+            this.permitNumber = permitNumber;
+            return this;
+        }
+
+        public Builder heats(int heats) {
+            this.heats = heats;
+            return this;
+        }
+
+        public Builder addJudge(String judge) {
+            this.judges.add(judge);
+            return this;
+        }
+
+        public Builder addSponsor(String sponsor) {
+            this.sponsors.add(sponsor);
+            return this;
+        }
+
+        public Builder volunteers(int count) {
+            this.volunteersNeeded = count;
+            return this;
+        }
+
+        public Builder prizePool(double amount) {
+            this.prizePool = amount;
+            return this;
+        }
+
+        public Builder publicLeaderboard(boolean on) {
+            this.publicLeaderboard = on;
+            return this;
+        }
 
         public CompetitionEvent build() {
             if (permitNumber == null || permitNumber.isBlank()) {
